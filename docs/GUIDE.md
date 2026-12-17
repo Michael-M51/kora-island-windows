@@ -32,29 +32,15 @@ Enable **Drop** only on a trusted network. Browser pairing uses HTTP. LocalSend 
 
 Phone transfers, monitor brightness and accessory battery alerts depend on your network and hardware. See the [manual checklist](MANUAL_TESTS.md) for device tests.
 
-## Companions
-
-Companions is off by default. Enable it in **Settings > Modules**, then save changes. The **Pets** tab and **Companions** tray submenu appear only while it is enabled. Disabling it closes companion views and stops their activity while preserving the collection. Adopt a cat, dog, turtle or fish in **Adopt**. Each has three colors and can be named immediately. **Home** selects the companion and habitat, with naming and home assignment under **Name and home**. The same saved pet appears in its habitat, below the collapsed island, or as the single desktop visitor.
-
-**Decorate** lets you select, place, move and remove objects in Cozy nook, Garden, Aquarium or Pond garden. Each home has starter decorations. Open the larger decorating view for more room, or pin the compact habitat to the desktop. Objects belong on compatible land or water. fish stay in water. Cats choose boxes and cushions, dogs investigate objects and fetch balls, turtles find leaves and basking rocks, and fish explore plants and arches. These discoveries appear once in **Moments** and unlock a few cosmetic decorations.
-
-Choose **Visit** for a desktop outing. **Follow mouse** invites the selected land pet out and keeps it following slowly until disabled or returned home. Fish follow inside water. Pets pause before moving, stop beside the pointer, and stay in the configured area near the island. **Play for 30 sec** enables an optional species-specific activity and desktop petting or dragging. Exit Play with its button, Escape or **Return home**. Passive visitors and pinned habitats are designed to let clicks reach the application underneath.
-
-**Options** provides Quiet, Balanced and Playful activity, Small/Medium/Large size, the allowed desktop area, automatic visits and separate sounds. The complete feature switch lives in Kora Settings. Automatic visits and sounds default off. **Hide for now** hides companion presentations until invited or shown again. The tray provides return-home and hide recovery actions. Reduced motion keeps a resting companion and disables roaming, following and Play movement. Dictation, recording, file dragging and fullscreen suppression take priority.
-
-Bond grows through positive attention and never decreases while you are away. Feeding is a pleasant snack animation, with no hunger, illness, death, missed-day penalties or currency. Closing Kora does not punish a pet, and discovery/bond rewards are bounded rather than accumulating overnight.
-
-The pets, scenery, decorations and journal cards are original pixel artwork. Sprites use a stable 32×32 cell and nearest-neighbor rendering. Physical destination pixels are snapped, with integer zoom where practical. The source recipe is `scripts/generate-companion-art.py`, which needs Python and Pillow only when regenerating the art. PNGs and the two short original WAV sounds are embedded into the published app. Runtime use needs neither Python nor an online service.
-
 ## Storage and removal
 
 | Location | Contents |
 | --- | --- |
-| `%LOCALAPPDATA%\Kora\Island\` | Settings, file references, notes, timers, accessory reminders, companions and rotating logs. Treat these as readable files. |
+| `%LOCALAPPDATA%\Kora\Island\` | Settings, file references, notes, timers, accessory reminders and rotating logs. Treat these as readable files. |
 | `clips.bin` and `drop-cert.bin` in the Island folder | Windows account encrypted pins and the Drop certificate. Device fingerprints and pairing token hashes are stored separately in `drop.json`. |
 | `translator\` in the Island folder | The optional translation model and server. Remove them from Translation settings. |
 | `%LOCALAPPDATA%\Kora\Voice\` | Voice settings, history, recordings and logs. Speech models use the shared Hugging Face cache. |
 
-Recent unpinned clips and translations stay in memory. Companion saves keep a previous copy in `companions.json.backup`. An unsupported newer collection opens read-only.
+Recent unpinned clips and translations stay in memory.
 
 For a portable build, turn off startup in Settings, exit from the tray and remove the application folder. For an installed build, use Windows **Settings → Apps**. Back up any notes, recordings or other data you want to keep before removing local data folders. Other applications may share the speech model cache.

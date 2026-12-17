@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -49,17 +48,6 @@ public partial class IslandLandscape : UserControl
             : $"{weather.Short}  ·  {weather.Condition.Text}";
         string label = now.ToString("MMMM d", CultureInfo.CurrentCulture);
         ShowScene(app, label, now.ToString("dddd", CultureInfo.CurrentCulture), detail);
-        // The selected companion is a resting sprite. This never starts the desktop companion renderer.
-        var service = app.Companions;
-        var pet = service.Enabled && !service.Hidden && !service.ReadOnly && !service.Runtime.Suppressed
-            && !app.State.Suppressed && !app.Mic.InUse && !app.Dictation.Active
-            ? service.Collection.Pets.FirstOrDefault(p => p.Id == service.Collection.SelectedPetId && p.Species != PetSpecies.Unknown)
-            : null;
-        if (pet is not null)
-        {
-            Pet.Source = CompanionArt.GetPetFrame(pet.SpeciesId, pet.ColorId, "idle", 0);
-            Pet.Visibility = Visibility.Visible;
-        }
     }
 
     internal void ShowTimer(AppController app, TimerEntry timer, DateTimeOffset now)
@@ -95,7 +83,6 @@ public partial class IslandLandscape : UserControl
             Detail.Text = detail;
             AutomationProperties.SetName(this, $"{label}, {title}, {detail}");
         }
-        Pet.Visibility = Visibility.Collapsed;
         if (crossing == _crossing) return;
         _crossing = crossing;
         Copy.Margin = crossing.HasValue ? new Thickness(16,0,0,16) : new Thickness(16,0,0,2);
@@ -170,9 +157,6 @@ public partial class IslandLandscape : UserControl
 
     private void Position()
     {
-        var printWidth = Math.Max(ActualWidth, ActualHeight * 3);
-        Canvas.SetLeft(Pet, ActualWidth - Math.Min(printWidth, ActualHeight * 3.25) * 0.24 - 17);
-        Canvas.SetTop(Pet, ActualHeight * 0.81 - 30);
         if (_crossing is not { } progress) return;
         Canvas.SetLeft(Boat, 18 + progress * (ActualWidth * 0.76 - 29));
         Canvas.SetTop(Boat, ActualHeight * 0.91 - 17);

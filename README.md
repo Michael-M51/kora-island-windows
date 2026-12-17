@@ -51,10 +51,16 @@ These examples use Kora's Windows interface with sample music, clips, devices an
 
 Start a 25-minute session in **Timers** and take a break when the boat reaches shore. For a quick countdown, type `1h30m` or `4:30`. You can run up to three timers at once.
 
+<p align="center">
+  <img src="docs/countdown.png" width="224" alt="Compact island with a progress ring and 08:15 countdown below it">
+</p>
+
+The countdown below the island follows the timer that finishes first. Click it to reopen **Timers**. If you pause every timer, the badge shows a paused countdown.
+
 In **Weather**, scroll sideways through the next 24 hours or down through the week. The first of your saved places supplies the temperature beside the clock.
 
 <p align="center">
-  <img src="docs/timers.png" width="48%" alt="Moonlight focus session with 8 minutes left, pause and restart controls, and a five-minute break next">
+  <img src="docs/timers.png" width="48%" alt="Moonlight focus session with 8 minutes and 15 seconds left, pause and restart controls, and a five-minute break next">
   <img src="docs/weather.png" width="48%" alt="Daylight weather panel showing Kyoto's hourly temperatures, rain chances and seven-day forecast">
 </p>
 
@@ -75,16 +81,13 @@ Enable **Translation** in **Settings → Modules** and download the model. Selec
   <img src="docs/translation.png" width="360" alt="Spanish to English translation card showing “See you by the lake after class.” with Copy and Replace buttons">
 </p>
 
-### Adjust your audio or visit a pet
+### Audio, files, transfers and voice
 
-Use **Controls** to switch headphones, mute the microphone or lower the volume of just one app. Enable **Companions** under **Settings → Modules** to open **Pets**, adopt a cat, dog, turtle or fish, and decorate its home.
+Use **Controls** to switch headphones, mute the microphone or turn down just one app.
 
 <p align="center">
-  <img src="docs/controls.png" width="48%" alt="Sound controls for headphones, a desk microphone and the Music app">
-  <img src="docs/companions.png" width="48%" alt="Mochi the cat and a dog in the Cozy nook with pet care and play controls">
+  <img src="docs/controls.png" width="380" alt="Sound controls for headphones, a desk microphone and the Music app">
 </p>
-
-### Files, transfers and voice
 
 - **Files** keeps references to files and folders you drag onto the island. Removing a shelf item leaves the original alone.
 - **Drop** pairs a phone by QR code or transfers files with LocalSend on a trusted network.

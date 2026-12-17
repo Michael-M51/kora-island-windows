@@ -74,7 +74,6 @@ public sealed record AppSettings
     public bool AudioEnabled { get; init; } = true;
     public bool ShelfEnabled { get; init; } = true;
     public bool BatteryEnabled { get; init; } = true;
-    public bool CompanionsEnabled { get; init; }
     public bool BatteryAlerts { get; init; } = true;
     public int LowBatteryPercent { get; init; } = 15;
     public bool StartWithWindows { get; init; }
@@ -178,7 +177,6 @@ public sealed record AppSettings
         IslandModule.Clipboard => ClipboardEnabled,
         IslandModule.Dictation => DictationEnabled,
         IslandModule.Weather => WeatherEnabled,
-        IslandModule.Companions => CompanionsEnabled,
         IslandModule.Timers => TimersEnabled,
         IslandModule.Drop => DropEnabled,
         IslandModule.Controls => ControlsEnabled,

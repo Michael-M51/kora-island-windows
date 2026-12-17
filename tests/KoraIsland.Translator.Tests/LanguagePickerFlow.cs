@@ -38,7 +38,7 @@ internal static class LanguagePickerFlow
             TranslationEnabled = true, TranslationTarget = "en", TranslationAuto = false,
             StartWithWindows = false, ToggleShortcut = "", Hotkeys = new(),
             AudioEnabled = false, MediaEnabled = false, BatteryEnabled = false, DictationEnabled = false,
-            DropEnabled = false, CompanionsEnabled = false, ControlsEnabled = false, WeatherEnabled = false,
+            DropEnabled = false, ControlsEnabled = false, WeatherEnabled = false,
             MicIndicator = false, ReducedMotion = true, HoverPreview = false, SuppressFullscreen = false
         };
         File.WriteAllText(Path.Combine(profile, "settings.json"), JsonSerializer.Serialize(settings));

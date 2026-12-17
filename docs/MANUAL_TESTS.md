@@ -12,21 +12,18 @@ Things only a real Windows desktop can show. Tick an item after you've seen it w
 - Displays, resolutions, coordinates and scale factors:
 - Audio devices / media applications:
 - Battery present:
-- Companion test profile / save copies:
+- Test profile:
 - Capture method and result, if tested:
 
-## Isolated companion review
+## Isolated desktop review
 
-Companion review can run beside the normal instance with a separate Island profile. `KORA_ISLAND_DATA_DIR` must be an absolute path; it redirects Island settings, notes, shelf, logs and companion records, and gives that profile a separate single-instance identity. It does not isolate Kora Voice, so disable dictation in the test profile before launch. Do not exercise Voice history, model downloads or dictation against this companion-only fixture.
-
-From the repository root, create a disposable profile and launch the published application:
+Use an absolute path for a disposable Island profile. The profile has its own settings and single-instance identity. Disable dictation to avoid accessing the shared voice data. Run these commands from the repository root.
 
 ```powershell
-$companionReviewPath = Join-Path $env:TEMP ('Kora-Companions-Review-' + [Guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $companionReviewPath | Out-Null
+$reviewPath = Join-Path $env:TEMP ('Kora-Island-Review-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $reviewPath | Out-Null
 @{
     DictationEnabled = $false
-    CompanionsEnabled = $true
     WeatherEnabled = $false
     MediaEnabled = $false
     AudioEnabled = $false
@@ -34,13 +31,13 @@ New-Item -ItemType Directory -Path $companionReviewPath | Out-Null
     StartWithWindows = $false
     AlwaysPeek = $false
     ExpandedCloseSeconds = 0
-} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $companionReviewPath 'settings.json') -Encoding utf8
-$env:KORA_ISLAND_DATA_DIR = $companionReviewPath
-Start-Process -FilePath (Resolve-Path '.\artifacts\win-x64\KoraIsland.exe') -ArgumentList '--companions'
+} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $reviewPath 'settings.json') -Encoding utf8
+$env:KORA_ISLAND_DATA_DIR = $reviewPath
+Start-Process -FilePath (Resolve-Path '.\artifacts\win-x64\KoraIsland.exe')
 Remove-Item Env:\KORA_ISLAND_DATA_DIR
 ```
 
-Keep the fixture path for restart tests. Close its instance through its tray before relaunching with the same environment value. Back up the fixture's `companions.json` and `.backup` before deliberately corrupting them. Use a separate profile for each unsupported-version or migration test. Keep test results in a local report and record which Windows version and display settings you used.
+Keep the fixture path for restart tests. Close its instance through its tray before relaunching with the same environment value. Keep test results in a local report and record which Windows version and display settings you used.
 
 ## Build and first launch
 
@@ -175,55 +172,6 @@ Use a disposable test profile with a provider, key, prompt and polish shortcut c
 - [ ] Press the retired polish shortcut and confirm it does nothing. Confirm the old CLI flag --toggle-post-process is rejected.
 - [ ] Open an old polished history entry and confirm its stored text and recording still open.
 - [ ] Retry an old cloud-marked history entry and confirm recognition and text cleanup run locally.
-
-## Companions: collection, homes and artwork
-
-- [ ] With default or older application settings, no Pets tab, companion tray submenu or pet window appears. Launching with `--companions` does not bypass the disabled setting.
-- [ ] Enable Companions in Settings > Modules > Module options and save. Pets and the companion tray submenu appear. Canceling settings does not change the saved opt-in.
-- [ ] Disable from Settings while a visitor/Play or larger editor is open. Companion views close, rendering and cursor polling stop, input returns to passive, and the island switches to a utility module. Re-enable and restart; pets, layouts, bond and Moments remain.
-- [ ] Open Pets from the island and Companions from the tray. Home, Adopt, Decorate, Moments and Options all perform their labeled actions without a forced adoption modal.
-- [ ] Adopt each of cat, dog, turtle and fish immediately, choosing each of its three colors. Name and rename pets, select one, and assign it to a compatible habitat.
-- [ ] Inspect Cozy nook, Garden, Aquarium and Pond garden at native desktop size. Each has an appealing distinct pixel scene and at least three starter objects.
-- [ ] Check every species at Small, Medium and Large, beside the collapsed island, in a home and on the desktop where supported. Silhouettes, faces and pixel edges remain readable; no blur or clipped head/tail appears.
-- [ ] Observe idle, notice, walk, short trot/swim, interaction, settling and rest. Feet retain their baseline and settling holds its last pose. Cat loaf/stretch/pounce, dog tilt/carry/hop/rest-circle, turtle peek/neck/bask and fish fin-turn/glide remain restrained.
-- [ ] Compare art at 100%, 125%, 150% and 200% where available, recording actual display DPI. Check frame edges while moving slowly and while stationary; no changing sprite bounds or sampling shimmer appears.
-- [ ] Several adopted pets share a home. Switching selected pet, expanded/collapsed views, pinning and desktop visits preserves names, colors, bond, favorites and discoveries without duplicate pets.
-- [ ] Place, select, move and remove decorations by pointer and keyboard. Arrow keys move selection, Delete removes it and Escape cancels placement; visible outlines/ghosts and feedback match valid or rejected placement.
-- [ ] In the larger decorator, coordinate entry and Set position work. Out-of-bounds, overlapping, wrong-habitat and wrong-surface placements are rejected without changing the saved layout.
-- [ ] Change tabs, collapse and reopen while decorating. Selection/placement state remains sensible; no duplicate editor subscriptions or missing scene occurs.
-- [ ] Verify cats/dogs stay on dry areas, fish remain in water and turtles use supported land/water and basking spots. Try a cat on the Aquarium ledge with fish below.
-- [ ] Pin and unpin each habitat. The compact desktop home shares the same objects and pets; moving objects in either decorator updates it.
-- [ ] Observe actual object interactions for every species. Record box, fetch, basking-rock and arch discoveries, plus other available moments. Repeating one does not add duplicate journal entries or unlocks.
-- [ ] Restart after discoveries. Journal illustrations, dates, unlocked decorations, bond and object layouts remain. No overnight/absence penalty or unexpected pet removal occurs.
-
-## Companions: desktop, play and utility priority
-
-- [ ] With automatic visits off, pets remain at home until Visit or Follow mouse invites one. Inviting another land pet returns the previous visitor; only one visitor exists.
-- [ ] Enable Follow mouse on cat, dog and turtle. The pet looks first, reacts after a small delay, accelerates smoothly, trails slowly with clearance and stops without oscillating. A long pointer distance does not cause a high-speed chase or teleport.
-- [ ] Follow a stopped pointer, make a large cursor jump, move out of the allowed area and move to another monitor. Pets pause or wait within the configured work-area region, away from taskbars and utility controls.
-- [ ] Follow mouse on fish operates inside water in a visible home/pinned habitat. Return home turns following off for every species.
-- [ ] Test Quiet, Balanced and Playful. Quiet rests more and prevents spontaneous visits; Balanced/Playful curiosity has noticeable cooldowns and sometimes only looks. Explicit follow stays an independent choice.
-- [ ] Enable automatic visits and observe a full cooldown and visit/return cycle. Record timing rather than advancing the system clock. Visits remain short; no return interrupts explicit follow unexpectedly.
-- [ ] Open Notepad or another application under the visitor. In passive mode, click directly through the visible pet and pinned habitat, including while following. Verify the underlying application receives each click and retains keyboard focus.
-- [ ] Enter Play explicitly. Cat yarn, dog fetch, turtle leaf route and fish bubble activity last at most about 30 seconds and can exit early. Petting and dragging are accepted only during Play; target guidance works in a habitat.
-- [ ] Exit Play through its button, Escape, Return home and the tray action. Native click-through returns, mouse capture is released and unrelated application focus remains usable.
-- [ ] Return home, Hide for now, feature off/on, Show companions again and tray recovery work. Hiding/disablement stops visible rendering and cursor polling; reopening restores the saved collection.
-- [ ] Set the allowed area smaller/larger, switch monitor, rearrange displays, remove a monitor, sleep/resume and restart. A pet never appears on an inaccessible desktop or crosses the permitted region to chase.
-- [ ] Enable Reduced motion in Kora, then test the Windows animation preference. Roaming, follow, bouncing, cursor chasing and Play movement stop; a resting pet and useful controls remain, with disabled motion controls explained.
-- [ ] In the normal Voice-enabled profile, start dictation/recording and drag files while a pet visits or plays. Utility activity takes priority and companion sounds stop. Check fullscreen video and borderless fullscreen suppression independently.
-- [ ] Companion sounds default off independently of application audio. Enable them and check that greeting/discovery sounds are brief, restrained, rate-limited and silent during recording.
-- [ ] Test capture exclusion with each available capture method and name the tool/API used. Record success/failure separately for visitor, pinned home and island. A successful display-affinity request alone does not prove exclusion from every sharing tool.
-- [ ] Use all companion controls by keyboard and inspect accessible names/focus in Dark, OLED, Stone and Liquid Glass with contrasting/custom accents. Essential actions and status text remain readable at large text scaling.
-
-## Companions: saves, shutdown and resource use
-
-- [ ] Change collection/layout/options repeatedly, then exit and restart. Inspect versioned `companions.json` and recoverable `companions.json.backup`; no half-written JSON or lost final changes occur.
-- [ ] In separate fixtures, damage the current save with a valid backup, damage both files, load an unsupported newer version and add unknown species/content IDs. Files are preserved, recovery/read-only messages are accurate, and unknown records are not silently removed.
-- [ ] Migrate earlier `pets.json`/`companions-v0.json` fixtures, including older species/color fields. Pet identities, names and colors survive and original legacy files remain untouched.
-- [ ] Make the fixture data path unwritable. A useful save error appears; no control reports a successful save that did not reach disk.
-- [ ] Repeat pinning, Play, visits, hiding, display changes and restart. No extra HWNDs, timers, orphan processes, stale input capture or tray icons remain after orderly exit.
-- [ ] Measure CPU, working set and handles for equal-duration samples with companions disabled, visible resting, following, pinned and hidden. Record hardware, sample length and actual numbers; check growth after repeated sessions.
-- [ ] Publish to a clean output directory and launch without Python or network access. All four species/colorways, habitats, decoration sprites, journal cards and optional sounds load from the published resources.
 
 ## Packaged build only
 

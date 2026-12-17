@@ -15,7 +15,6 @@
    </StackPanel>
   </Grid>
   <Canvas IsHitTestVisible="False">
-   <Image x:Name="Pet" Width="34" Height="34" RenderOptions.BitmapScalingMode="NearestNeighbor" Visibility="Collapsed"/>
    <Canvas x:Name="Boat" Visibility="Collapsed">
     <Path Data="M0,13 L22,13 Q19,17 15,17 L5,17 Z" Fill="#152C2B" Stroke="#FBEDCF" StrokeThickness="0.55"/>
     <Path Data="M4,12 L11,0 L11,12 Z" Fill="#FFF6D4" Stroke="#493C2F" StrokeThickness="0.6"/>

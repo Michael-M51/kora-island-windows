@@ -34,7 +34,7 @@ internal static class HeadlessFlow
             TranslationEnabled = true, ClipboardEnabled = true, TranslationAuto = false, TranslationTarget = "en",
             ToggleShortcut = "", Hotkeys = new() { [LiveTranslation.ShortcutAction] = "Ctrl+Alt+F10" },
             StartWithWindows = false, AudioEnabled = false, MediaEnabled = false, BatteryEnabled = false,
-            DictationEnabled = false, DropEnabled = false, CompanionsEnabled = false, ControlsEnabled = false,
+            DictationEnabled = false, DropEnabled = false, ControlsEnabled = false,
             WeatherEnabled = false, MicIndicator = false, ReducedMotion = true
         };
         File.WriteAllText(Path.Combine(profile, "settings.json"), JsonSerializer.Serialize(settings));

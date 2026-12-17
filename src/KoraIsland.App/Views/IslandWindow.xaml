@@ -5,7 +5,7 @@
  UseLayoutRounding="True" SnapsToDevicePixels="True" AllowDrop="True"
  Loaded="Window_Loaded" SourceInitialized="Window_SourceInitialized" SizeChanged="Window_SizeChanged"
  MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave" MouseWheel="Window_MouseWheel" PreviewKeyDown="Window_PreviewKeyDown"
- PreviewDragEnter="Window_DragEnter" PreviewDragOver="Window_DragOver" PreviewDragLeave="Window_DragLeave" PreviewDrop="Window_Drop"
+ PreviewDragEnter="Window_DragEnter" PreviewDragOver="Window_DragOver" PreviewDrop="Window_Drop"
  xmlns:views="clr-namespace:KoraIsland.App.Views"
  Closing="Window_Closing" Closed="Window_Closed" AutomationProperties.Name="Kora Island desktop controls">
  <Window.Resources>
@@ -260,7 +260,6 @@
       <ToggleButton Tag="Notes" IsChecked="{Binding NotesSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Notes" AutomationProperties.Name="Notes"><TextBlock Text="&#xE70B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
       <ToggleButton Visibility="{Binding DictationTabVisibility}" Tag="Dictation" IsChecked="{Binding DictationSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Voice" AutomationProperties.Name="Voice"><TextBlock Text="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
       <ToggleButton Visibility="{Binding WeatherTabVisibility}" Tag="Weather" IsChecked="{Binding WeatherSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Weather" AutomationProperties.Name="Weather"><TextBlock Text="&#xE706;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
-      <ToggleButton Tag="Companions" Visibility="{Binding CompanionsTabVisibility}" IsChecked="{Binding CompanionsSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Companions" AutomationProperties.Name="Companions"><TextBlock Text="Pets" FontSize="11"/></ToggleButton>
       <ToggleButton Tag="Timers" Visibility="{Binding TimersTabVisibility}" IsChecked="{Binding TimersSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Timers" AutomationProperties.Name="Timers"><TextBlock Text="&#xE823;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
       <ToggleButton Tag="Drop" Visibility="{Binding DropTabVisibility}" IsChecked="{Binding DropSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Drop" AutomationProperties.Name="Drop"><TextBlock Text="&#xE898;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
       <ToggleButton Tag="Controls" Visibility="{Binding ControlsTabVisibility}" IsChecked="{Binding ControlsSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Controls" AutomationProperties.Name="Controls"><TextBlock Text="&#xE9E9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
@@ -406,7 +405,6 @@
      <views:VoicePanel x:Name="VoiceView" Visibility="{Binding DictationVisibility}" IsEnabled="{Binding DictationEnabled}"/>
      <!-- Weather: now, hourly and the week (WeatherPanel). -->
      <views:WeatherPanel x:Name="WeatherView" Visibility="{Binding WeatherPanelVisibility}"/>
-     <views:CompanionsPanel x:Name="CompanionsView" Visibility="{Binding CompanionsVisibility}"/>
      <!-- Notes: saved locally as you type. -->
      <Grid Visibility="{Binding NotesVisibility}">
       <Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition Height="*"/></Grid.RowDefinitions>

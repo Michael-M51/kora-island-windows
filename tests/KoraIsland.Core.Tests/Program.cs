@@ -78,21 +78,6 @@ Test("placement handles nonfinite scale", () => Equal(new PixelPoint(40, 12), Pl
 Test("fullscreen bounds match selected monitor", () => True(Placement.CoversMonitor(new(0, 0, 1920, 1080), new(0, 0, 1920, 1080))));
 Test("maximized work area is not fullscreen", () => True(!Placement.CoversMonitor(new(0, 0, 1920, 1040), new(0, 0, 1920, 1080))));
 Test("startup is opt in", () => { var s = new AppSettings(); True(!s.StartWithWindows); });
-Test("companions require an explicit opt in in application settings", () =>
-{
-    True(!new AppSettings().CompanionsEnabled);
-    True(!System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"Theme\":\"Stone\"}")!.Normalize().CompanionsEnabled);
-});
-Test("the companions opt in persists through settings round trips", () =>
-{
-    foreach (bool enabled in new[] { true, false })
-    {
-        var settings = new AppSettings { CompanionsEnabled = enabled, Theme = "Stone" };
-        var restored = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(settings))!.Normalize();
-        Equal(enabled, restored.CompanionsEnabled);
-        Equal("Stone", restored.Theme);
-    }
-});
 Test("settings normalize supported bounds", () =>
 {
     var s = new AppSettings { CompactWidth = 5000, ExpandedWidth = -10, HoverDelayMs = 0, TopOffset = double.NaN }.Normalize();
@@ -463,7 +448,6 @@ LegacyVoiceDataTests.Register(Test);
 PaletteTests.Register(Test);
 MotionTests.Register(Test);
 ShaderTests.Register(Test);
-CompanionTests.Register(Test);
 FeatureSettingsTests.Register(Test);
 TimerTests.Register(Test);
 ClipboardTests.Register(Test);

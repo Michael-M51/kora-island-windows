@@ -183,8 +183,8 @@ internal static class Program
             && scene.SceneText.Text == "9:00" && scene.Detail.Text.Contains("Paused"),
             "The crossing advances with the deadline and freezes while paused");
         scene.ShowIdle(app);
-        Check(scene.Boat.Visibility == Visibility.Collapsed && scene.Pet.Visibility == Visibility.Collapsed,
-            "Idle preview clears the boat and respects disabled companions");
+        Check(scene.Boat.Visibility == Visibility.Collapsed,
+            "Idle preview clears the timer boat");
         app.State.Collapse();
         app.State.Preview = app.State.PeekRevealed = true;
         app.Refresh();

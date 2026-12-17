@@ -173,7 +173,6 @@ public partial class SettingsWindow : Window
         MediaCheck.IsChecked = s.MediaEnabled; AudioCheck.IsChecked = s.AudioEnabled;
         ShelfCheck.IsChecked = s.ShelfEnabled; PersistShelfCheck.IsChecked = s.PersistShelf;
         BatteryCheck.IsChecked = s.BatteryEnabled; BatteryAlertsCheck.IsChecked = s.BatteryAlerts;
-        CompanionsCheck.IsChecked = s.CompanionsEnabled;
         TimersCheck.IsChecked = s.TimersEnabled; TimerSoundCheck.IsChecked = s.TimerSound;
         FocusWorkBox.Text = F(s.FocusWorkMinutes); FocusBreakBox.Text = F(s.FocusBreakMinutes); FocusLongBreakBox.Text = F(s.FocusLongBreakMinutes);
         TranslationCheck.IsChecked = s.TranslationEnabled; TranslationAutoCheck.IsChecked = s.TranslationAuto; TranslationTargetSelect.SelectedValue = s.TranslationTarget;
@@ -251,7 +250,6 @@ public partial class SettingsWindow : Window
         ReducedMotion = Yes(MotionCheck), StartWithWindows = Yes(StartupCheck),
         MediaEnabled = Yes(MediaCheck), AudioEnabled = Yes(AudioCheck),
         ShelfEnabled = Yes(ShelfCheck), PersistShelf = Yes(PersistShelfCheck),
-        CompanionsEnabled = Yes(CompanionsCheck),
         TimersEnabled = Yes(TimersCheck), TimerSound = Yes(TimerSoundCheck),
         FocusWorkMinutes = (int)Number(FocusWorkBox, "Focus session", 1, 120, _app.Settings.FocusWorkMinutes),
         FocusBreakMinutes = (int)Number(FocusBreakBox, "Short break", 1, 120, _app.Settings.FocusBreakMinutes),

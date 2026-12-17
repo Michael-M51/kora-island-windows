@@ -38,7 +38,6 @@ public partial class App : Application
             _instance.Listen(() => Dispatcher.InvokeAsync(() => _controller?.Reveal()), () => Dispatcher.InvokeAsync(async () => { if (_controller is not null) await _controller.ExitAsync(); }));
             window.Show();
             await _controller.InitializeAsync();
-            if (Array.IndexOf(e.Args, "--companions") >= 0) _controller.Open(KoraIsland.Core.IslandModule.Companions);
             AppLog.Write("Application.Started");
         }
         catch (Exception error)

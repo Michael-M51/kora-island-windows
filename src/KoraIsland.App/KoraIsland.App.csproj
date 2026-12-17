@@ -24,7 +24,6 @@
     <PackageReference Include="QRCoder" Version="1.8.0"/>
     <PackageReference Include="System.Management" Version="10.0.12"/>
   </ItemGroup>
-  <ItemGroup><Resource Include="Assets/Companions/**/*.png"/><Resource Include="Assets/Companions/**/*.wav"/><Resource Include="Assets/Companions/manifest.json"/></ItemGroup>
   <ItemGroup><Resource Include="Assets/Lake/*.png"/></ItemGroup>
   <!-- Compiled at runtime by GlassEffect with the D3D compiler that ships with Windows. -->
   <ItemGroup><EmbeddedResource Include="Views/LiquidGlass.hlsl" LogicalName="KoraIsland.App.Views.LiquidGlass.hlsl"/></ItemGroup>

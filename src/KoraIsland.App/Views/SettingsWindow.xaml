@@ -334,9 +334,6 @@
        <views:SettingRow x:Name="DictationRow" Header="Kora Voice dictation" Description="Speak and Kora types for you, on this PC with no cloud. Set it up under Voice.">
         <CheckBox x:Name="DictationCheck" Style="{StaticResource Switch}"/>
        </views:SettingRow>
-       <views:SettingRow Header="Companions" Description="Pets and habitats on the island.">
-        <CheckBox x:Name="CompanionsCheck" Style="{StaticResource Switch}" AutomationProperties.Name="Companions"/>
-       </views:SettingRow>
       </views:SettingsCard>
       <views:SettingsCard Margin="0,18,0,0">
        <views:DrillRow Header="Weather settings" Description="Choose your city, add more places and set temperature units." Tag="Weather" Click="PageLink_Click"/>

@@ -5,7 +5,8 @@ using System.Linq;
 namespace KoraIsland.Core;
 
 public enum IslandMode { Idle, Activity, Preview, Expanded, Alert, Hidden, Peek }
-public enum IslandModule { Media, Shelf, Clipboard, Notes, Dictation, Weather, Companions, Timers, Drop, Controls }
+// Keep the remaining module IDs stable. Value 6 is retired.
+public enum IslandModule { Media, Shelf, Clipboard, Notes, Dictation, Weather, Timers = 7, Drop, Controls }
 public sealed class IslandState
 {
     public bool ManuallyHidden { get; set; }

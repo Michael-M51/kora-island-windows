@@ -54,7 +54,6 @@ internal sealed partial class IslandViewModel(AppController app) : INotifyProper
     public Visibility ClipboardVisibility => Panel(IslandModule.Clipboard);
     public Visibility NotesVisibility => Panel(IslandModule.Notes);
     public Visibility DictationVisibility => Panel(IslandModule.Dictation);
-    public Visibility CompanionsTabVisibility => app.Settings.CompanionsEnabled ? Visibility.Visible : Visibility.Collapsed;
     private static readonly IslandModule[] Modules = Enum.GetValues<IslandModule>();
     public int ModuleTabColumns => Modules.Count(app.Settings.ModuleEnabled);
     public double ModuleTabWidth => ModuleTabColumns * 34;
@@ -73,8 +72,6 @@ internal sealed partial class IslandViewModel(AppController app) : INotifyProper
     public bool TimersSelected => app.State.Module == IslandModule.Timers;
     public bool DropSelected => app.State.Module == IslandModule.Drop;
     public bool ControlsSelected => app.State.Module == IslandModule.Controls;
-    public Visibility CompanionsVisibility => app.Settings.CompanionsEnabled ? Panel(IslandModule.Companions) : Visibility.Collapsed;
-    public bool CompanionsSelected => app.Settings.CompanionsEnabled && app.State.Module == IslandModule.Companions;
     public bool DictationSelected => app.State.Module == IslandModule.Dictation;
     public bool DictationEnabled => app.Settings.DictationEnabled;
     public bool DictationReady => app.Dictation.Connected;

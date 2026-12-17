@@ -20,15 +20,6 @@ internal sealed class TrayService : IDisposable
         var pause = new Forms.ToolStripMenuItem("Pause alerts");
         pause.Click += (_, _) => { app.ToggleAlerts(); pause.Checked = app.AlertsPaused; };
         _menu.Items.Add(pause);
-        var companionSeparator = new Forms.ToolStripSeparator();
-        var companions = new Forms.ToolStripMenuItem("Companions");
-        companions.DropDownItems.Add("Open", null, (_, _) => { app.Companions.Reveal(); app.Open(KoraIsland.Core.IslandModule.Companions); });
-        companions.DropDownItems.Add("Return home / exit play", null, (_, _) => app.Companions.ReturnHome());
-        companions.DropDownItems.Add("Hide for now", null, (_, _) => app.Companions.HideForNow());
-        companions.Visible = companionSeparator.Visible = app.Settings.CompanionsEnabled;
-        _menu.Items.Add(companionSeparator);
-        _menu.Items.Add(companions);
-        _menu.Opening += (_, _) => companions.Visible = companionSeparator.Visible = app.Settings.CompanionsEnabled;
         var stopDrop = new Forms.ToolStripMenuItem("Stop Drop") { Visible = app.Settings.DropEnabled };
         stopDrop.Click += async (_, _) => await app.GuardAsync(async () =>
         {

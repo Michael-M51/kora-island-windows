@@ -38,7 +38,8 @@ static class FeatureSettingsTests
             Check(Enum.GetValues<IslandModule>().Where(settings.ModuleEnabled).SequenceEqual(new[] { IslandModule.Notes }));
             Check(!settings.ModuleEnabled((IslandModule)99));
             Check((settings with { DropEnabled = true }).ModuleEnabled(IslandModule.Drop));
-            Check((int)IslandModule.Companions == 6 && (int)IslandModule.Timers == 7);
+            Check(!new AppSettings().ModuleEnabled((IslandModule)6));
+            Check((int)IslandModule.Timers == 7 && (int)IslandModule.Drop == 8 && (int)IslandModule.Controls == 9);
         });
     }
 }

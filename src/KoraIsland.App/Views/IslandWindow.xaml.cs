@@ -51,7 +51,7 @@ public partial class IslandWindow : Window
     private System.Windows.Media.Imaging.BitmapSource? _outgoing;
     internal IslandWindow(AppController app)
     {
-        _app = app; InitializeComponent(); DataContext = app.ViewModel; WeatherView.Attach(app); VoiceView.Attach(app); CompanionsView.Attach(app.Companions);
+        _app = app; InitializeComponent(); DataContext = app.ViewModel; WeatherView.Attach(app); VoiceView.Attach(app);
         TimersHost.Content = new TimersPanel(app);
         DropHost.Content = new DropPanel(app);
         ControlsHost.Content = new ControlsPanel(app);
@@ -138,7 +138,7 @@ public partial class IslandWindow : Window
         if (message == Native.WmHotKey && _hotkey?.ActionFor(wParam.ToInt32()) is { } action)
         { handled = true; _app.RunShortcut(action); }
         if (message is Native.WmDisplayChange or Native.WmDpiChanged)
-            Dispatcher.InvokeAsync(() => { Place(); UpdateRegion(); _app.UpdateSuppression(); _app.Companions.ResumeAfterDisplayOrSleep(); _app.Brightness.Invalidate(); }, DispatcherPriority.Loaded);
+            Dispatcher.InvokeAsync(() => { Place(); UpdateRegion(); _app.UpdateSuppression(); _app.Brightness.Invalidate(); }, DispatcherPriority.Loaded);
         if (message == Native.WmMouseHWheel && !_app.State.Expanded)
         {
             // Tilt wheel or two-finger sideways swipe: right skips forward, left goes back.
@@ -147,7 +147,7 @@ public partial class IslandWindow : Window
         if (message == Native.WmClipboardUpdate)
             Dispatcher.InvokeAsync(_app.CaptureClipboard, DispatcherPriority.Background);
         if (message == Native.WmPowerBroadcast)
-            Dispatcher.InvokeAsync(() => { _app.Battery.Refresh(); _app.Audio.Refresh(); _app.ResumeTimersAfterSleep(); _app.Refresh(); _app.Companions.ResumeAfterDisplayOrSleep(); _app.Brightness.Invalidate(); });
+            Dispatcher.InvokeAsync(() => { _app.Battery.Refresh(); _app.Audio.Refresh(); _app.ResumeTimersAfterSleep(); _app.Refresh(); _app.Brightness.Invalidate(); });
         return IntPtr.Zero;
     }
     internal void ApplySettings()
@@ -178,7 +178,6 @@ public partial class IslandWindow : Window
             IslandModule.Clipboard => 426,
             IslandModule.Notes => 340,
             IslandModule.Dictation => 520,
-            IslandModule.Companions => 590,
             IslandModule.Timers => 540,
             IslandModule.Drop => 560,
             IslandModule.Controls => 560,
@@ -598,7 +597,7 @@ public partial class IslandWindow : Window
             if (e.Key == Key.Escape) { LiveLanguagePopup.IsOpen = false; e.Handled = true; }
             return;
         }
-        if (e.Key == Key.Escape) { SourceSelector.IsDropDownOpen = false; _app.Companions.EndPlay(); _app.Collapse(); e.Handled = true; }
+        if (e.Key == Key.Escape) { SourceSelector.IsDropDownOpen = false; _app.Collapse(); e.Handled = true; }
     }
     private void Module_Click(object sender, RoutedEventArgs e)
     {
@@ -631,14 +630,11 @@ public partial class IslandWindow : Window
     }
     private static bool HasFiles(DragEventArgs e) => e.Data.GetDataPresent(DataFormats.FileDrop, false);
     private void Window_DragEnter(object sender, DragEventArgs e)
-    { if (HasFiles(e) && _app.Settings.ShelfEnabled) { _app.Companions.SetFileDragging(true); _hover.Stop(); _leave.Stop(); _app.Open(IslandModule.Shelf, activate: false); } }
+    { if (HasFiles(e) && _app.Settings.ShelfEnabled) { _hover.Stop(); _leave.Stop(); _app.Open(IslandModule.Shelf, activate: false); } }
     private void Window_DragOver(object sender, DragEventArgs e)
     { e.Effects = HasFiles(e) && _app.Settings.ShelfEnabled ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
-    private void Window_DragLeave(object sender, DragEventArgs e)
-    { if (!IsMouseOver) _app.Companions.SetFileDragging(false); }
     private async void Window_Drop(object sender, DragEventArgs e)
     {
-        _app.Companions.SetFileDragging(false);
         e.Handled = true;
         if (HasFiles(e) && e.Data.GetData(DataFormats.FileDrop, false) is string[] paths)
         { e.Effects = DragDropEffects.Copy; await _app.GuardAsync(() => _app.AddFilesAsync(paths)); }
@@ -657,14 +653,14 @@ public partial class IslandWindow : Window
         }
         var paths = ShelfList.SelectedItems.Cast<ShelfEntry>().Where(x => x.Exists).Select(x => x.Path).ToArray();
         if (paths.Length == 0) { _app.ShowError("Those files are missing or inaccessible. Refresh the shelf."); return; }
-        _dragging = true; _app.Companions.SetFileDragging(true);
+        _dragging = true;
         try
         {
             var data = new DataObject(); data.SetData(DataFormats.FileDrop, paths);
             DragDrop.DoDragDrop(ShelfList, data, DragDropEffects.Copy);
         }
         catch (Exception error) { AppLog.Write("Shelf.Drag", error); _app.ShowError("The file drag could not be started."); }
-        finally { _dragging = false; _app.Companions.SetFileDragging(false); StartLeave(); }
+        finally { _dragging = false; StartLeave(); }
     }
     private void ShelfOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -696,6 +692,5 @@ public partial class IslandWindow : Window
         _closed = true; _gpuTimer.Stop(); if (!_samplingGpu) _gpuMemory.Dispose(); _hover.Stop(); _leave.Stop(); _meter.Stop(); _notesSave.Stop(); _rim.Show("None", false); _equalizer.Dispose(); _app.Displays.ForegroundChanged -= _glass.Nudge; _glass.Dispose(); _hotkey?.Dispose(); _source?.RemoveHook(WndProc);
         if (_hwnd != IntPtr.Zero) Native.RemoveClipboardFormatListener(_hwnd);
         _app.LayoutRequested -= RenderMode;
-        CompanionsView.Dispose();
     }
 }

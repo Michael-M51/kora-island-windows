@@ -53,7 +53,6 @@ internal sealed partial class AppController : IDisposable
     public BatteryService Battery { get; }
     public DisplayService Displays { get; }
     public DictationService Dictation { get; }
-    public CompanionService Companions { get; }
     public IslandViewModel ViewModel { get; }
     public string LastError { get; private set; } = "";
     public bool AlertsPaused => Alerts.Paused;
@@ -94,7 +93,6 @@ internal sealed partial class AppController : IDisposable
             Refresh(dictation: true);
         };
         InitializeExtras(dispatcher);
-        Companions = new CompanionService(this, dispatcher);
         _pulse = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => Tick(), dispatcher);
         _pulse.Stop();
         InitializeClipboard();
@@ -105,7 +103,6 @@ internal sealed partial class AppController : IDisposable
     public void Attach(IslandWindow window)
     {
         _window = window;
-        Companions.AttachIsland(window);
         _tray = new TrayService(this);
     }
     public async Task InitializeAsync()
@@ -228,7 +225,6 @@ internal sealed partial class AppController : IDisposable
         ViewModel.Refresh(sources, shelf, clips, dictation);
         _window?.UpdateMeter();
         _window?.RefreshPanels();
-        Companions.UpdateEnvironment();
         // The forecast can arrive after opening Weather. Preview content can also change without a mode switch.
         int layoutSize = State.Mode == IslandMode.Preview ? ViewModel.PreviewHeight
             : State.Mode == IslandMode.Expanded && State.Module == IslandModule.Weather ? ViewModel.WeatherHeight : 0;
@@ -467,7 +463,6 @@ internal sealed partial class AppController : IDisposable
         try { await PersistAsync(); } catch (Exception e) { AppLog.Write("Application.FinalSave", e); }
         await FlushTimersAsync();
         await FlushClipboardAsync();
-        await Companions.FlushAsync();
         await Drop.DisposeAsync();
         _settingsWindow?.Close();
         Dispose(); _window?.Close(); Application.Current.Shutdown();
@@ -477,7 +472,7 @@ internal sealed partial class AppController : IDisposable
         if (_disposed) return;
         _disposed = true; _pulse.Stop(); _stop.Cancel();
         DisposeTimers(); DisposeClipboard(); DisposeTranslator(); DisposeControls();
-        Companions.Dispose(); _tray?.Dispose(); Dictation.Dispose(); DisposeExtras(); Media.Dispose(); Audio.Dispose(); Battery.Dispose(); Displays.Dispose();
+        _tray?.Dispose(); Dictation.Dispose(); DisposeExtras(); Media.Dispose(); Audio.Dispose(); Battery.Dispose(); Displays.Dispose();
         AppLog.Write("Application.Stopped");
     }
 }

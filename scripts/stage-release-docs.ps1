@@ -15,8 +15,8 @@ $libraries = @($deps.libraries.PSObject.Properties | ForEach-Object { $_.Name })
 $publicDocs = @(
     'ARCHITECTURE.md', 'GUIDE.md', 'MANUAL_TESTS.md', 'PACKAGING.md', 'REFERENCES.md',
     'focus-day.png', 'focus-night.png', 'compact.png', 'hover.png', 'music.png',
-    'timers.png', 'weather.png', 'clipboard.png', 'notes.png', 'translation.png',
-    'controls.png', 'companions.png'
+    'countdown.png', 'timers.png', 'weather.png', 'clipboard.png', 'notes.png', 'translation.png',
+    'controls.png'
 )
 $copies = @()
 foreach ($file in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {
