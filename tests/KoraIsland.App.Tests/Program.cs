@@ -41,6 +41,7 @@ internal static class Program
                 WeatherEnabled = false, LyricsEnabled = false, DictationEnabled = false, MicIndicator = false,
                 AudioEnabled = false, DropEnabled = false
             };
+            TestPlainIsland(profile.FullName, settings with { Landscape = "Off" });
             File.WriteAllText(Path.Combine(profile.FullName, "settings.json"), JsonSerializer.Serialize(settings));
             using var controller = new AppController(app.Dispatcher);
             ThemeManager.Apply(controller.Settings);
@@ -59,6 +60,37 @@ internal static class Program
             Console.WriteLine($"{_passed} app checks passed");
         }
         finally { profile.Delete(recursive: true); }
+    }
+
+    private static void TestPlainIsland(string profile, AppSettings settings)
+    {
+        File.WriteAllText(Path.Combine(profile, "settings.json"), JsonSerializer.Serialize(settings));
+        using var app = new AppController(Application.Current.Dispatcher);
+        ThemeManager.Apply(app.Settings);
+        app.InitializeTimers();
+        app.State.PeekRevealed = app.State.Preview = true;
+        Check(!app.ViewModel.LakeMark && !app.ViewModel.PreviewLake &&
+            app.ViewModel.GenericPreviewVisibility == Visibility.Visible &&
+            app.ViewModel.EmptyPlayerVisibility == Visibility.Visible, "Plain island restores the original hover and empty player");
+        var window = new SettingsWindow(app);
+        try
+        {
+            Check(window.LandscapeCheck.IsChecked == false && window.SelectedLandscape == "Off" &&
+                window.LandscapeRow.Visibility == Visibility.Collapsed, "Plain appearance survives reopening Settings");
+        }
+        finally { window.Close(); }
+        app.State.Open(IslandModule.Timers);
+        var focus = app.Timers.Start(TimeSpan.FromMinutes(25), "Focus", FocusPhase.Work)!;
+        app.Timers.Pause(focus.Id);
+        Check(app.ViewModel.PreviewBody.Contains("Paused"), "Plain hover shows the paused timer status");
+        var panel = new TimersPanel(app);
+        Layout(panel, 342, 416);
+        Check(panel.FocusLake.Visibility == Visibility.Collapsed && panel.PlainCountdown.Visibility == Visibility.Visible &&
+            panel.PhaseStatus.Text == "Paused" && panel.PhaseTime.Text.Length > 0 &&
+            panel.FocusSummary.Visibility == Visibility.Visible && panel.AddFocus.Visibility == Visibility.Visible &&
+            panel.FocusStop.TranslatePoint(new Point(panel.FocusStop.ActualWidth, 0), panel).X <= 342,
+            "Plain focus retains the countdown, progress, session controls and break schedule");
+        app.Drop.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
     }
 
     private static void TestSnapshots()
@@ -290,11 +322,14 @@ internal static class Program
             Arrange();
             Check(window.SidebarScroll.ScrollableHeight == 0 && window.NavVoiceDebug.Visibility == Visibility.Collapsed,
                 "Standard settings navigation fits at minimum window size");
-            window.LandscapeSelect.SelectedValue = "Off";
-            Check(window.BrandLake.Visibility == Visibility.Collapsed && window.BrandPill.Visibility == Visibility.Visible,
+            window.LandscapeCheck.IsChecked = false;
+            Check(window.SelectedLandscape == "Off" && window.LandscapeRow.Visibility == Visibility.Collapsed &&
+                window.BrandLake.Visibility == Visibility.Collapsed && window.BrandPill.Visibility == Visibility.Visible,
                 "Turning off the landscape restores the plain island mark");
+            window.LandscapeCheck.IsChecked = true;
             window.LandscapeSelect.SelectedValue = "Night";
-            Check(window.BrandLake.Visibility == Visibility.Visible && window.BrandLake.Background == IslandLandscape.Artwork(true),
+            Check(window.SelectedLandscape == "Night" && window.LandscapeRow.Visibility == Visibility.Visible &&
+                window.BrandLake.Visibility == Visibility.Visible && window.BrandLake.Background == IslandLandscape.Artwork(true),
                 "The sidebar follows the landscape preview before saving");
             window.NavVoiceGeneral.IsChecked = true;
             Arrange();

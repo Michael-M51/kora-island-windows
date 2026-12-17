@@ -16,7 +16,11 @@ Drop files or folders onto the island to keep up to 64 references on the shelf. 
 
 Start a countdown in **Timers**. A plain number means minutes. You can also type `90s`, `1h30m`, `4:30` or `1:00:00`. Use **All timers** to see your other countdowns during focus sessions. Only one focus or break session can be active at once. Running timers use the system clock, so changing it can change when they finish.
 
-Choose Daylight, Moonlight, Follow local time or Off in **Settings → Appearance**. Automatic daylight runs from 6 AM to 6 PM. Liquid Glass samples the screen behind the island to draw its surface. Captures stay in memory. The island may disappear from screenshots and screen sharing while this effect is active.
+For a plain island, go to **Settings → Appearance**, switch off **Show landscape artwork** and select **Save changes**. This hides the tree and lake, including in the hover preview, music player, forecast and focus timer. Your focus session keeps running. [See the switch](appearance.png).
+
+With artwork on, choose **Daylight**, **Moonlight** or **Follow local time** under **Lighting**. Automatic daylight runs from 6 AM to 6 PM.
+
+Liquid Glass samples the screen behind the island to draw its surface. Captures stay in memory. The island may disappear from screenshots and screen sharing while this effect is active.
 
 ## Weather and translation
 
@@ -26,7 +30,7 @@ Under **Settings → Modules → Translation**, download the translator and enab
 
 ## Voice and file transfers
 
-A build with Kora Voice offers dictation, searchable recordings and meeting capture. Choose a model in **Settings → Voice → Models**. Meeting capture can include both microphone input and PC audio. Review the recording retention settings under **Voice → Output and text**.
+A build with Kora Voice offers dictation, searchable recordings and meeting capture. Choose a model in **Settings → Voice → Models**. After the download, speech recognition runs offline on your PC. Meeting capture can include both microphone input and PC audio. Review the recording retention settings under **Voice → Output and text**. See [privacy and offline use](../README.md#privacy-and-offline-use) for network settings.
 
 Enable **Drop** only on a trusted network. Browser pairing uses HTTP. LocalSend uses TLS, and Tailscale is optional. If Windows prompts for firewall access, limit it to private networks. Received files go to `Downloads\Kora` by default. Use **Stop Drop** in the tray to close the listeners.
 

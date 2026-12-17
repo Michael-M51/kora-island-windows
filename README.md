@@ -1,5 +1,7 @@
 <h1 align="center">Kora Island</h1>
 
+<p align="center"><img src="docs/bare.png" width="224" alt="Just the island with a mint dot, Kora Island and the clock"></p>
+
 <p align="center">Music, timers, notes and clipboard history at the top of your Windows desktop.</p>
 
 <p align="center">
@@ -7,14 +9,37 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-396852" alt="MIT license"></a>
 </p>
 
+Hover to check a timer or see what's playing. Click to open a panel, then press **Esc** to tuck it away.
+
+**Dictation, meeting transcription and translation run on your PC.** Kora has no accounts or telemetry. The optional voice and translation engines work offline once you have their models. [See what uses the network](#privacy-and-offline-use).
+
+**Windows 11 x64 · Experimental · Unsigned** &nbsp; [Try it](#try-it) · [Visual tour](#visual-tour) · [Build from source](#build-from-source)
+
+## Just the island, or a view of the lake
+
+For the plain island, open **Settings → Appearance**, turn off **Show landscape artwork** and select **Save changes**. The tree, lake and boat disappear across the app. Your colors and controls stay the same.
+
+| Just the island | With landscape artwork |
+| :---: | :---: |
+| ![Plain island opening a focus countdown, weather and quick notes](docs/plain.gif) | ![Island with a moonlit focus timer, daylight forecast and quick notes](docs/landscape.gif) |
+| [Watch the plain demo · 12s MP4](docs/plain.mp4) | [Watch the landscape demo · 12s MP4](docs/landscape.mp4) |
+
+Both demos use the Windows app's interface with scripted transitions and sample data.
+
+<details>
+<summary>See the appearance switch and lighting options</summary>
+
+<p align="center"><img src="docs/appearance.png" width="780" alt="Appearance settings with Show landscape artwork switched off"></p>
+
+Turn artwork on to choose **Daylight**, **Moonlight** or **Follow local time**. A sailboat crosses the lake as your focus session progresses.
+
+<p align="center"><img src="docs/day-bar.png" width="224" alt="Compact island with a small daylight landscape beside the name"></p>
 <p align="center">
   <img src="docs/focus-day.png" width="48%" alt="Daylight focus timer with 8 minutes and 15 seconds left">
   <img src="docs/focus-night.png" width="48%" alt="The same focus timer in moonlight">
 </p>
 
-Hover over the island to see what's playing or how long you have left on a timer. Click to open a panel, then press **Esc** to tuck it away. During a focus session, a little sailboat crosses the lake as the minutes pass.
-
-**Windows 11 x64 · Experimental · Unsigned** &nbsp; [Take the visual tour](#visual-tour) · [Build from source](#build-from-source)
+</details>
 
 ## Try it
 
@@ -47,9 +72,16 @@ These examples use Kora's Windows interface with sample music, clips, devices an
   </tr>
 </table>
 
-### Start a focus session or check the forecast
+### Start a focus session
 
-Start a 25-minute session in **Timers** and take a break when the boat reaches shore. For a quick countdown, type `1h30m` or `4:30`. You can run up to three timers at once.
+Start a 25-minute session in **Timers**. Both layouts show your progress, the next break and how many sessions you've completed. You can pause, add a minute or restart.
+
+<p align="center">
+  <img src="docs/plain-focus.png" width="48%" alt="Plain focus timer with large digits, a progress bar and a five-minute break next">
+  <img src="docs/timers.png" width="48%" alt="The same focus controls with a boat on a moonlit lake">
+</p>
+
+For a quick countdown, type `1h30m` or `4:30`. You can run up to three timers at once.
 
 <p align="center">
   <img src="docs/countdown.png" width="224" alt="Compact island with a progress ring and 08:15 countdown below it">
@@ -57,10 +89,12 @@ Start a 25-minute session in **Timers** and take a break when the boat reaches s
 
 The countdown follows the timer that finishes first. Hide the island and a running countdown stays on screen by itself. Click it to reopen **Timers**.
 
+### Check the forecast
+
 In **Weather**, scroll sideways through the next 24 hours or down through the week. The first of your saved places supplies the temperature beside the clock.
 
 <p align="center">
-  <img src="docs/timers.png" width="48%" alt="Moonlight focus session with 8 minutes and 15 seconds left, pause and restart controls, and a five-minute break next">
+  <img src="docs/plain-weather.png" width="48%" alt="Plain weather panel with Kyoto's current temperature and hourly forecast">
   <img src="docs/weather.png" width="48%" alt="Daylight weather panel showing Kyoto's hourly temperatures, rain chances and seven-day forecast">
 </p>
 
@@ -95,12 +129,22 @@ Use **Controls** to switch headphones, mute the microphone or turn down just one
 
 See the [user guide](docs/GUIDE.md) for shortcuts, optional features, storage locations and removal instructions.
 
-## Privacy and downloads
+## Privacy and offline use
 
-- Clipboard history stays in memory. Saving pinned clips is optional and uses Windows account encryption. Notes are plain text.
-- Translation runs on the CPU after a **1.33 GB** download. Kora Voice downloads the speech model you choose and stores recordings and transcripts locally.
-- Weather sends place searches and forecast coordinates to Open-Meteo. Synced lyrics send the track title, artist and available duration to LRCLIB. You can turn both off.
-- Drop is off by default. Its browser pairing uses **HTTP**, so only enable it on a network you trust. Use **Stop Drop** in the tray to close its listeners.
+**Your voice stays on your PC.** Kora Voice transcribes microphone and meeting audio locally. Kora doesn't upload recordings or transcripts to a speech service. Translation also runs locally on the CPU. Kora has no hosted backend, analytics or account requirement.
+
+Recordings and transcript history are stored on this PC. Notes are plain text. Clipboard history stays in memory unless you choose to save pins, which use Windows account encryption. Once you dictate into another app or copy text to the Windows clipboard, that app's settings and your Windows sync settings apply.
+
+### What uses the network
+
+| Feature | What Kora sends or downloads |
+| --- | --- |
+| Weather · on by default | Open-Meteo receives place searches and coordinates for forecasts. |
+| Synced lyrics · on by default | LRCLIB receives the song title, artist and track length when available. |
+| Voice and translation setup | Kora downloads the speech model you select and, if requested, the **1.33 GB** translation package. |
+| Drop · off by default | Devices exchange files directly. Browser pairing uses unencrypted HTTP, so use it only on a trusted network. **Stop Drop** in the tray closes the listeners. |
+
+**For offline use**, download the models you want first. Under **Settings → Modules**, turn off **Weather** and **Synced lyrics** and leave **Drop** off. Timers, notes, local media controls, clipboard history and installed voice and translation models work without an internet connection.
 
 ## Build from source
 

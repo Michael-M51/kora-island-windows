@@ -20,7 +20,7 @@ $allowedFiles = @{
     'src/KoraIsland.Core/LegacyVoiceData.cs'    = '.'                        # the older settings key, read once
     'tests/KoraIsland.Core.Tests/LegacyVoiceDataTests.cs' = '.'
 }
-$binary = '\.(png|ico|icns|wav|onnx|dll|exe|bin|gguf|zip|pfx)$'
+$binary = '\.(png|gif|mp4|ico|icns|wav|onnx|dll|exe|bin|gguf|zip|pfx)$'
 $textExtensions = '.md', '.txt', '.json', '.xml', '.config', '.ps1', '.cmd', '.html', '.yml', '.ini'
 $problems = [System.Collections.Generic.List[string]]::new()
 

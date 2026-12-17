@@ -400,13 +400,11 @@
        <Border x:Name="Frame" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent" Padding="2">
         <Border CornerRadius="8" ClipToBounds="True">
          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3B4C74" Offset="0"/><GradientStop Color="#6D4F7E" Offset="0.6"/><GradientStop Color="#C0826E" Offset="1"/></LinearGradientBrush></Border.Background>
-         <Border CornerRadius="8" Background="{Binding TileArt}">
          <Border MaxWidth="58" Height="18" CornerRadius="10" VerticalAlignment="Top" Margin="4,10,4,0" Background="{Binding Pill}" BorderBrush="{Binding Rim}" BorderThickness="1">
           <Grid Margin="8,0">
            <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
            <Rectangle MaxWidth="20" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{Binding Ink}" Margin="10,0,0,0" VerticalAlignment="Center" Opacity="0.8"/>
           </Grid>
-         </Border>
          </Border>
         </Border>
        </Border>

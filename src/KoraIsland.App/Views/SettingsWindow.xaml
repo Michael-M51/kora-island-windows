@@ -84,8 +84,11 @@
           Text="A see-through tint without screen capture, blur or refraction. A lighter alternative to Liquid Glass."/>
         </StackPanel>
        </Border>
-       <views:SettingRow Header="Island landscape" Description="A lakeside pine in the hover preview, player, weather and focus timer. Shows rain, mist or snow when weather is available.">
-        <ComboBox x:Name="LandscapeSelect" Width="170" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Landscape_Changed" AutomationProperties.Name="Island landscape"/>
+       <views:SettingRow Header="Show landscape artwork" Description="Turn off the pine tree and lake for a plain island. Your colors and controls stay the same.">
+        <CheckBox x:Name="LandscapeCheck" Style="{StaticResource Switch}" Checked="Landscape_Changed" Unchecked="Landscape_Changed" AutomationProperties.Name="Show landscape artwork"/>
+       </views:SettingRow>
+       <views:SettingRow x:Name="LandscapeRow" Style="{StaticResource SubRow}" Header="Lighting" Description="Follow local time switches at 6 AM and 6 PM.">
+        <ComboBox x:Name="LandscapeSelect" Width="170" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Landscape_Changed" AutomationProperties.Name="Landscape lighting"/>
        </views:SettingRow>
        <views:SettingRow Header="Accent" Description="Buttons, highlights and the live bars.">
         <ListBox x:Name="AccentSelect" Style="{StaticResource AccentSwatches}" SelectedValuePath="Id" SelectionChanged="Accent_SelectionChanged" AutomationProperties.Name="Accent color"/>
@@ -292,13 +295,13 @@
        <views:SettingRow Header="Music and media" Description="What's playing in any app, with its controls.">
         <CheckBox x:Name="MediaCheck" Style="{StaticResource Switch}"/>
        </views:SettingRow>
-       <views:SettingRow Header="Synced lyrics" Description="Sends only the song title and artist to LRCLIB (lrclib.net).">
+       <views:SettingRow Header="Synced lyrics" Description="Sends the song title, artist and available track length to LRCLIB.">
         <CheckBox x:Name="LyricsCheck" Style="{StaticResource Switch}"/>
        </views:SettingRow>
        <views:SettingRow Header="Sound devices and system volume" Description="Output and microphone controls, volume alerts and scroll control.">
         <CheckBox x:Name="AudioCheck" Style="{StaticResource Switch}" Checked="ControlFeature_Checked"/>
        </views:SettingRow>
-       <views:SettingRow Header="Weather" Description="Forecasts from Open-Meteo. Choose your city under Island → Weather.">
+       <views:SettingRow Header="Weather" Description="Open-Meteo receives city searches and forecast coordinates. Choose a city under Island → Weather.">
         <CheckBox x:Name="WeatherCheck" Style="{StaticResource Switch}"/>
        </views:SettingRow>
        <views:SettingRow Header="Clipboard history" Description="Text, images and copied files. Skips content marked private by its source app.">

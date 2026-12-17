@@ -53,6 +53,8 @@ Keep the fixture path for restart tests. Close its instance through its tray bef
 
 ## Overlay, input and focus
 
+- [ ] Start a focus session. In Appearance, turn off Show landscape artwork and save. Confirm the tree and lake disappear from the island, hover preview, player, weather and focus timer. Verify pause, resume, progress, break schedule and All timers still work.
+- [ ] Restart with artwork off. Check that the plain island and theme persist. Turn artwork on, switch Lighting between Daylight, Moonlight and Follow local time, and save. Confirm the session continues with the chosen lighting.
 - [ ] Type continuously in Notepad while media and volume events arrive. Input stays in Notepad.
 - [ ] Hover preview appears after the configured delay and collapses without repeated flickering.
 - [ ] Click the pill, each tab, media buttons and sliders; explicit interaction works.

@@ -24,7 +24,7 @@ public partial class SettingsWindow : Window
     private readonly AppController _app;
     private sealed record Choice(string Id, string Label);
     /// <summary>A surface theme as its preview tile draws it: the island's fill, rim and text.</summary>
-    private sealed record ThemeChoice(string Id, string Label, Brush Pill, Brush Rim, Brush Ink, Brush? TileArt = null);
+    private sealed record ThemeChoice(string Id, string Label, Brush Pill, Brush Rim, Brush Ink);
     private sealed record AccentChoice(string Id, string Label, Brush Fill, string Glyph = "");
     /// <param name="Parent">For a deeper page such as Advanced colors, the page it opens from.</param>
     private sealed record IslandPage(FrameworkElement Section, string Title, string Subtitle, string? Parent = null);
@@ -70,11 +70,11 @@ public partial class SettingsWindow : Window
             new ThemeChoice("Transparent", "Transparent", Solid("#A8101114"), Solid("#50FFFFFF"), Solid("#F6F4EF")),
             new ThemeChoice("Glass", "Liquid Glass", Solid("#4DFFFFFF"), Solid("#B0FFFFFF"), Solid("#FFFFFF")),
             new ThemeChoice("Stone", "Stone", Solid("#F2EFE9"), Solid("#D4CDC2"), Solid("#252824")),
-            new ThemeChoice("Pine", "Pine", Solid("#101E1B"), Solid("#365348"), Solid("#F6F4E9"), IslandLandscape.Artwork(true)),
-            new ThemeChoice("Paper", "Paper", Solid("#F8F6EC"), Solid("#D0D6C9"), Solid("#19342B"), IslandLandscape.Artwork(false)),
+            new ThemeChoice("Pine", "Pine", Solid("#101E1B"), Solid("#365348"), Solid("#F6F4E9")),
+            new ThemeChoice("Paper", "Paper", Solid("#F8F6EC"), Solid("#D0D6C9"), Solid("#19342B")),
         };
         LandscapeSelect.ItemsSource = new[] { new Choice("Auto", "Follow local time"), new Choice("Day", "Daylight"),
-            new Choice("Night", "Moonlight"), new Choice("Off", "Off") };
+            new Choice("Night", "Moonlight") };
         AccentSelect.ItemsSource = AppSettings.NamedAccents.Select(id => new AccentChoice(id, id, Solid(Palette.AccentColor(id, "Dark"))))
             .Append(new AccentChoice(CustomAccent, "Custom color", Rainbow(), "\uE790")).ToArray();
         var animations = new[]
@@ -144,7 +144,8 @@ public partial class SettingsWindow : Window
     {
         _populating = true;
         ThemeSelect.SelectedValue = s.Theme;
-        LandscapeSelect.SelectedValue = s.Landscape;
+        LandscapeCheck.IsChecked = s.Landscape != "Off";
+        LandscapeSelect.SelectedValue = s.Landscape == "Off" ? "Auto" : s.Landscape;
         bool custom = s.Accent.StartsWith('#');
         AccentSelect.SelectedValue = custom ? CustomAccent : s.Accent;
         AccentHexBox.Text = custom ? s.Accent : "";
@@ -221,7 +222,7 @@ public partial class SettingsWindow : Window
     private AppSettings ReadForm() => _app.Settings with
     {
         Theme = ThemeSelect.SelectedValue as string ?? "Dark",
-        Landscape = LandscapeSelect.SelectedValue as string ?? "Auto",
+        Landscape = SelectedLandscape,
         Accent = ReadAccent(),
         AccentAnimation = AnimationSelect.SelectedValue as string ?? "Static",
         AnimationSpeed = SpeedSlider.Value, AnimationIntensity = StrengthSlider.Value,
@@ -372,7 +373,8 @@ public partial class SettingsWindow : Window
         TransparentNote.Visibility = ThemeSelect.SelectedValue as string == "Transparent" ? Visibility.Visible : Visibility.Collapsed;
         FollowColorDefaults();
     }
-    private void Landscape_Changed(object sender, SelectionChangedEventArgs e) => RefreshPreview();
+    internal string SelectedLandscape => Yes(LandscapeCheck) ? LandscapeSelect.SelectedValue as string ?? "Auto" : "Off";
+    private void Landscape_Changed(object sender, RoutedEventArgs e) => RefreshPreview();
     private void AccentHex_TextChanged(object sender, TextChangedEventArgs e)
     {
         AccentSwatch.Background = TryColor(AccentHexBox.Text.Trim()) is { } color ? new SolidColorBrush(color) : Brushes.Transparent;
@@ -435,7 +437,7 @@ public partial class SettingsWindow : Window
         return _app.Settings with
         {
             Theme = ThemeSelect.SelectedValue as string ?? "Dark", Accent = accent,
-            Landscape = LandscapeSelect.SelectedValue as string ?? "Auto",
+            Landscape = SelectedLandscape,
             AccentAnimation = AnimationSelect.SelectedValue as string ?? "Static",
             AnimationSpeed = SpeedSlider.Value, AnimationIntensity = StrengthSlider.Value,
             ReducedMotion = Yes(MotionCheck), CustomColors = colors, GlowEffect = GlowSelect.SelectedValue as string ?? "None",
@@ -447,6 +449,7 @@ public partial class SettingsWindow : Window
         if (_populating || _colorBoxes.Count == 0) return;
         var settings = PreviewSettings();
         bool landscape = settings.Landscape != "Off";
+        LandscapeRow.Visibility = landscape ? Visibility.Visible : Visibility.Collapsed;
         BrandLake.Visibility = landscape ? Visibility.Visible : Visibility.Collapsed;
         BrandPill.Visibility = landscape ? Visibility.Collapsed : Visibility.Visible;
         if (landscape) BrandLake.Background = IslandLandscape.Artwork(IslandLandscape.IsNight(settings.Landscape, DateTime.Now.Hour));

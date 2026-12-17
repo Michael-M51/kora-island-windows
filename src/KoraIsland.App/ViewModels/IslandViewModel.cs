@@ -44,8 +44,22 @@ internal sealed partial class IslandViewModel(AppController app) : INotifyProper
     public Visibility BarsVisibility => Alert is null && !HudShown && !IsOpen && !Timing && (Dictating || Playing) ? Visibility.Visible : Visibility.Collapsed;
     public Visibility TailVisibility => BarsVisibility == Visibility.Visible || HudShown || IsOpen ? Visibility.Collapsed : Visibility.Visible;
     public string PreviewTitle => Alert?.Title ?? (Dictating ? DictationLabel : Timing ? app.TimerTitle : Playing ? app.Media.Current.Title : "A little space for everything.");
-    public string PreviewBody => Alert?.Detail ?? (Dictating ? (app.Dictation.LiveText.Length > 0 ? DictationMessage.Tail(app.Dictation.LiveText, 70) : "Speak naturally. Click to stop or cancel.") : Timing ? (app.CountdownTimer?.State == TimerState.Paused ? "Paused. Click to open timers." : "Click to open timers.") : Playing ? (MediaArtist == app.Media.Current.Source ? MediaArtist : $"{MediaArtist} · {app.Media.Current.Source}")
-        : "Music, files and notes, one click away.");
+    public string PreviewBody
+    {
+        get
+        {
+            if (Alert is { } alert) return alert.Detail;
+            if (Dictating) return app.Dictation.LiveText.Length > 0
+                ? DictationMessage.Tail(app.Dictation.LiveText, 70) : "Speak naturally. Click to stop or cancel.";
+            if (app.CountdownTimer is { } timer)
+            {
+                var time = TimerInput.Format(timer.RemainingAt(DateTimeOffset.UtcNow));
+                return timer.State == TimerState.Paused ? $"{time} · Paused" : $"{time} remaining";
+            }
+            if (Playing) return MediaArtist == app.Media.Current.Source ? MediaArtist : $"{MediaArtist} · {app.Media.Current.Source}";
+            return "Music, files and notes, one click away.";
+        }
+    }
     public Visibility PreviewVisibility => app.State.Mode == IslandMode.Preview ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ExpandedVisibility => app.State.Mode == IslandMode.Expanded ? Visibility.Visible : Visibility.Collapsed;
     private Visibility Panel(IslandModule module) => app.State.Module == module ? Visibility.Visible : Visibility.Collapsed;

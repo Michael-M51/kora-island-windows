@@ -70,6 +70,12 @@
   </StackPanel>
   <StackPanel x:Name="FocusBlock" Grid.Row="2" Margin="0,12,0,10">
    <views:IslandLandscape x:Name="FocusLake" Height="106"/>
+   <StackPanel x:Name="PlainCountdown" Visibility="Collapsed" Margin="0,18">
+    <TextBlock x:Name="PhaseName" Style="{StaticResource SectionLabel}" HorizontalAlignment="Center" Margin="0"/>
+    <TextBlock x:Name="PhaseTime" FontSize="56" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
+               HorizontalAlignment="Center" Foreground="{DynamicResource Text}"/>
+    <TextBlock x:Name="PhaseStatus" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}"/>
+   </StackPanel>
    <ProgressBar x:Name="FocusProgress" Height="4" Maximum="1" Visibility="Collapsed" Margin="2,14,2,7" AutomationProperties.Name="Session progress"/>
    <Grid Margin="0,7,0,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

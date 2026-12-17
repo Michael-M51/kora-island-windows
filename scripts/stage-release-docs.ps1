@@ -16,7 +16,8 @@ $publicDocs = @(
     'ARCHITECTURE.md', 'GUIDE.md', 'MANUAL_TESTS.md', 'PACKAGING.md', 'REFERENCES.md',
     'focus-day.png', 'focus-night.png', 'compact.png', 'hover.png', 'music.png',
     'countdown.png', 'timers.png', 'weather.png', 'clipboard.png', 'notes.png', 'translation.png',
-    'controls.png'
+    'controls.png', 'appearance.png', 'bare.png', 'day-bar.png', 'plain-focus.png', 'plain-weather.png',
+    'plain.gif', 'landscape.gif', 'plain.mp4', 'landscape.mp4'
 )
 $copies = @()
 foreach ($file in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {

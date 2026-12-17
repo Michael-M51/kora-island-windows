@@ -45,7 +45,7 @@ public partial class TimersPanel : UserControl
         var active = timers.FirstOrDefault(t => t.Phase != FocusPhase.None && t.State != TimerState.Done);
         var suggestion = _app.FocusSuggestion;
         bool scene = _app.ViewModel.HasLandscape;
-        bool canFocus = active is not null && scene;
+        bool canFocus = active is not null;
         if (!canFocus) _showTimerList = false;
         bool focused = canFocus && !_showTimerList;
         TimerHeading.Text = focused ? "FOCUS TIMER" : "TIMERS";
@@ -60,7 +60,8 @@ public partial class TimersPanel : UserControl
         if (active is not null)
         {
             var phase = active.Phase switch { FocusPhase.Work => "Focus", FocusPhase.Break => "Break", FocusPhase.LongBreak => "Long break", _ => "Focus" };
-            FocusTitle.Text = $"{phase} · {TimerInput.Format(active.RemainingAt(now))}";
+            var remaining = TimerInput.Format(active.RemainingAt(now));
+            FocusTitle.Text = $"{phase} · {remaining}";
             FocusDetail.Text = $"Session {_app.Focus.CompletedWork + (active.Phase == FocusPhase.Work ? 1 : 0)} · {(active.State == TimerState.Paused ? "Paused" : "Running")}";
             FocusAction.Content = active.State == TimerState.Paused ? "Resume" : "Pause";
             FocusAction.Tag = active.Id;
@@ -68,6 +69,12 @@ public partial class TimersPanel : UserControl
             {
                 AddFocus.Tag = RestartFocus.Tag = active.Id;
                 FocusProgress.Value = active.ProgressAt(now);
+                if (!scene)
+                {
+                    PhaseName.Text = phase.ToUpperInvariant();
+                    PhaseTime.Text = remaining;
+                    PhaseStatus.Text = active.State == TimerState.Paused ? "Paused" : $"{(int)(FocusProgress.Value * 100)}% complete";
+                }
                 int session = active.Phase == FocusPhase.Work ? _app.Focus.CompletedWork % 4 + 1
                     : Math.Max(0, _app.Focus.CompletedWork - 1) % 4 + 1;
                 CycleLabel.Text = $"SESSION {session} OF 4";
@@ -107,12 +114,14 @@ public partial class TimersPanel : UserControl
             FocusStop.Visibility = Visibility.Collapsed;
         }
         FocusLake.Visibility = scene ? Visibility.Visible : Visibility.Collapsed;
-        PlainFocus.Visibility = scene ? Visibility.Collapsed : Visibility.Visible;
-        FocusButtons.Orientation = scene ? Orientation.Horizontal : Orientation.Vertical;
-        FocusStop.Margin = scene ? new Thickness(8,0,0,0) : new Thickness(0,3,0,0);
-        Grid.SetColumn(FocusButtons, scene ? 0 : 1);
-        Grid.SetColumnSpan(FocusButtons, scene ? 2 : 1);
-        FocusButtons.HorizontalAlignment = scene ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        PlainCountdown.Visibility = focused && !scene ? Visibility.Visible : Visibility.Collapsed;
+        bool stacked = scene || focused;
+        PlainFocus.Visibility = stacked ? Visibility.Collapsed : Visibility.Visible;
+        FocusButtons.Orientation = stacked ? Orientation.Horizontal : Orientation.Vertical;
+        FocusStop.Margin = stacked ? new Thickness(8,0,0,0) : new Thickness(0,3,0,0);
+        Grid.SetColumn(FocusButtons, stacked ? 0 : 1);
+        Grid.SetColumnSpan(FocusButtons, stacked ? 2 : 1);
+        FocusButtons.HorizontalAlignment = stacked ? HorizontalAlignment.Center : HorizontalAlignment.Right;
         if (scene && !_showTimerList && _app.State.Module == IslandModule.Timers && _app.State.Mode == IslandMode.Expanded)
         {
             if (active is not null) FocusLake.ShowTimer(_app, active, now);

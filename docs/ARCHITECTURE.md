@@ -52,7 +52,9 @@ Built-in voice transcripts are processed on this PC. Voice has no provider confi
 
 ## Privacy and permissions
 
-No account, hosted backend, telemetry or auto-update service. Optional Drop listeners and peer transfers are described below. Other network requests: weather and lyrics (both optional), speech-model downloads when the user picks a model. Local JSON is not encrypted. Shelf paths, notes, voice history and recordings are user data and stay on this PC.
+Kora has no account, hosted backend, telemetry or auto-update service. Dictation and meeting transcription run locally in Kora Voice. Translation uses a loopback connection to a local process. The app downloads speech models and the translation runtime and model on request. Weather and synced lyrics are enabled by default and can be disabled in Settings. See [network requests](../README.md#what-uses-the-network) and the Drop section below.
+
+Local JSON is unencrypted. Shelf paths, notes, voice history and recordings are stored on this PC. Text passed to other apps or the Windows clipboard is subject to their own sync and storage settings.
 
 Normal operation is `asInvoker`. Kora's own global keyboard integration is registered configurable shortcuts, not a key logger; Kora Voice listens for its configured dictation shortcuts, and for any key only while you record a new shortcut. Media and volume reads use Windows APIs. Default-device switching uses the undocumented interface described below. Startup is opt-in and reversible. The optional package requires a legitimate Windows signing/deployment path and does not change certificate trust automatically.
 
