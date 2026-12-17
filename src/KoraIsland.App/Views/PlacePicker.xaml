@@ -1,0 +1,101 @@
+<UserControl x:Class="KoraIsland.App.Views.PlacePicker"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ AutomationProperties.Name="Weather places">
+ <UserControl.Resources>
+  <!-- Flat, rounded row that lights up on hover; used for suggestions. -->
+  <Style x:Key="RowButton" TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Chrome" Background="Transparent" CornerRadius="8" Padding="10,7"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SurfaceHover}"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SurfaceHover}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <!-- The picker sits inside a settings card, so its search box and rows are wells in the window color. -->
+  <Style x:Key="Well" TargetType="Border">
+   <Setter Property="Background" Value="{DynamicResource IslandBackground}"/><Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+   <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/>
+  </Style>
+  <Style x:Key="SearchWell" TargetType="Border" BasedOn="{StaticResource Well}">
+   <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+   <Setter Property="Padding" Value="0"/><Setter Property="MinHeight" Value="0"/><Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel>
+  <!-- Search -->
+  <Border Style="{StaticResource SearchWell}" Padding="10,0">
+   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+    <TextBlock x:Name="Placeholder" Grid.Column="1" Text="Search for a city…" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" IsHitTestVisible="False" Margin="3,0,0,0"/>
+    <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0,9" MaxLength="80"
+     TextChanged="Search_TextChanged" PreviewKeyDown="Search_KeyDown" AutomationProperties.Name="Search for a city"/>
+    <TextBlock x:Name="Busy" Grid.Column="2" Text="Searching…" Style="{StaticResource MutedText}" FontSize="11" VerticalAlignment="Center" Visibility="Collapsed"/>
+   </Grid>
+  </Border>
+  <!-- Suggestions -->
+  <Border x:Name="SuggestionsPanel" Style="{StaticResource Well}" Padding="4" Margin="0,6,0,0" Visibility="Collapsed">
+   <StackPanel>
+    <ItemsControl x:Name="Suggestions" KeyboardNavigation.DirectionalNavigation="Cycle">
+     <ItemsControl.ItemTemplate><DataTemplate>
+      <Button Style="{StaticResource RowButton}" Tag="{Binding}" Click="Suggestion_Click" PreviewKeyDown="Suggestion_KeyDown" AutomationProperties.Name="{Binding Name}">
+       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE707;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+         <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <Border Grid.Column="2" Background="{DynamicResource SurfaceHover}" CornerRadius="4" Padding="5,1" VerticalAlignment="Center" Margin="8,0">
+         <TextBlock Text="{Binding CountryCode}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"/>
+        </Border>
+        <TextBlock Grid.Column="3" Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+       </Grid>
+      </Button>
+     </DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+   </StackPanel>
+  </Border>
+  <TextBlock x:Name="SearchStatus" Style="{StaticResource MutedText}" FontSize="11" Margin="4,6,0,0" Visibility="Collapsed"/>
+
+  <!-- Saved places -->
+  <Grid Margin="0,14,0,6"><TextBlock Text="YOUR PLACES" Style="{StaticResource SectionLabel}" Margin="0"/>
+   <TextBlock x:Name="CountText" Style="{StaticResource MutedText}" FontSize="10" HorizontalAlignment="Right"/></Grid>
+  <Border x:Name="EmptyState" Style="{StaticResource Well}" Padding="14,12">
+   <StackPanel Orientation="Horizontal">
+    <TextBlock Text="&#xE9BE;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+    <TextBlock Text="No places yet. Search above to add one; the first sits beside the clock." Style="{StaticResource MutedText}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="380"/>
+   </StackPanel>
+  </Border>
+  <ItemsControl x:Name="PlacesList" AutomationProperties.Name="Your places">
+   <ItemsControl.ItemTemplate><DataTemplate>
+    <Border Style="{StaticResource Well}" Padding="12,8,6,8" Margin="0,0,0,6">
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource SurfaceHover}" HorizontalAlignment="Left">
+       <TextBlock Text="{Binding Number}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+       <TextBlock Text="{Binding Place.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+       <TextBlock Text="{Binding Place.Detail}" Style="{StaticResource MutedText}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+      <Border Grid.Column="2" Background="{DynamicResource Accent}" CornerRadius="9" Padding="8,2" VerticalAlignment="Center" Margin="6,0" Visibility="{Binding BadgeVisibility}">
+       <TextBlock Text="Beside the clock" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}"/>
+      </Border>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+       <Button Style="{StaticResource IconButton}" Tag="{Binding Index}" Click="Up_Click" IsEnabled="{Binding CanUp}" ToolTip="Move up" AutomationProperties.Name="Move up">
+        <TextBlock Text="&#xE70E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"/></Button>
+       <Button Style="{StaticResource IconButton}" Tag="{Binding Index}" Click="Down_Click" IsEnabled="{Binding CanDown}" ToolTip="Move down" AutomationProperties.Name="Move down">
+        <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"/></Button>
+       <Button Style="{StaticResource IconButton}" Tag="{Binding Index}" Click="Remove_Click" ToolTip="Remove" AutomationProperties.Name="Remove place">
+        <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"/></Button>
+      </StackPanel>
+     </Grid>
+    </Border>
+   </DataTemplate></ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <CheckBox x:Name="HereCheck" Content="Also show where I am (Windows location)" Margin="0,4,0,0"/>
+ </StackPanel>
+</UserControl>

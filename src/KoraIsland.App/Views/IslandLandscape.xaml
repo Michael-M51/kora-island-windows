@@ -1,0 +1,27 @@
+<UserControl x:Class="KoraIsland.App.Views.IslandLandscape"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Height="112" Focusable="False" SizeChanged="Scene_SizeChanged">
+ <Grid x:Name="Scene" Background="Transparent">
+  <Border x:Name="Print" HorizontalAlignment="Right" RenderOptions.BitmapScalingMode="HighQuality"/>
+  <Rectangle x:Name="Sky" IsHitTestVisible="False"/>
+  <Rectangle x:Name="Mist" IsHitTestVisible="False"/>
+  <Rectangle x:Name="Veil" IsHitTestVisible="False"/>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="51*"/><ColumnDefinition Width="49*"/></Grid.ColumnDefinitions>
+   <StackPanel Margin="16,0,0,2" VerticalAlignment="Center" x:Name="Copy">
+    <TextBlock x:Name="Eyebrow" FontSize="10.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,2"/>
+    <TextBlock x:Name="SceneText" FontFamily="Georgia" FontSize="25" TextTrimming="CharacterEllipsis"/>
+    <TextBlock x:Name="Detail" FontSize="11.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+   </StackPanel>
+  </Grid>
+  <Canvas IsHitTestVisible="False">
+   <Image x:Name="Pet" Width="34" Height="34" RenderOptions.BitmapScalingMode="NearestNeighbor" Visibility="Collapsed"/>
+   <Canvas x:Name="Boat" Visibility="Collapsed">
+    <Path Data="M0,13 L22,13 Q19,17 15,17 L5,17 Z" Fill="#152C2B" Stroke="#FBEDCF" StrokeThickness="0.55"/>
+    <Path Data="M4,12 L11,0 L11,12 Z" Fill="#FFF6D4" Stroke="#493C2F" StrokeThickness="0.6"/>
+    <Path Data="M12,2 Q16,6 18,12 L12,12 Z" Fill="#D95D36" Stroke="#57372B" StrokeThickness="0.5"/>
+    <Path Data="M-3,18 L19,18 M2,20 L13,20" Stroke="#E6FFECC7" StrokeThickness="0.8"/>
+   </Canvas>
+  </Canvas>
+ </Grid>
+</UserControl>

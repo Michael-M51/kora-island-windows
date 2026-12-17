@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>KoraIsland.Drop</RootNamespace>
+    <AssemblyName>KoraIsland.Drop</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KoraIsland.Core/KoraIsland.Core.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="Web/**" LogicalName="KoraIsland.Drop.Web.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

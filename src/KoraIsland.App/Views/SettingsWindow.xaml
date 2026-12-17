@@ -1,0 +1,477 @@
+<Window x:Class="KoraIsland.App.Views.SettingsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:KoraIsland.App.Views"
+ Title="Kora Island · Settings" Width="900" Height="760" MinWidth="760" MinHeight="540" WindowStartupLocation="CenterScreen"
+ Background="{DynamicResource IslandBackground}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" UseLayoutRounding="True"
+ SourceInitialized="Window_SourceInitialized" Loaded="Window_Loaded" Closed="Window_Closed" StateChanged="Window_StateChanged" AutomationProperties.Name="Kora Island settings">
+ <!-- Kora draws its own title bar so the window wears the island's colors; Windows still moves, snaps and resizes it. -->
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources><ResourceDictionary Source="../Themes/Settings.xaml"/></Window.Resources>
+ <Grid x:Name="Root"><Grid.ColumnDefinitions><ColumnDefinition Width="228"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <!-- Pages: Island settings save together; Voice settings apply as you change them. -->
+  <Grid x:Name="Sidebar"><Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <Border Grid.RowSpan="2" Background="{DynamicResource Surface}" Opacity="0.28" IsHitTestVisible="False"/>
+   <Border Grid.RowSpan="2" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,1,0" Opacity="0.55" IsHitTestVisible="False"/>
+   <StackPanel Orientation="Horizontal" Margin="21,6,0,0" VerticalAlignment="Center">
+    <Border x:Name="BrandLake" Width="30" Height="30" CornerRadius="10" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <Border x:Name="BrandPill" Width="34" Height="16" CornerRadius="8" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" VerticalAlignment="Center">
+     <Grid Margin="5,0">
+      <Ellipse Width="5" Height="5" Fill="{DynamicResource Accent}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+      <Rectangle Width="12" Height="2.5" RadiusX="1.25" RadiusY="1.25" Fill="{DynamicResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+     </Grid>
+    </Border>
+    <TextBlock Text="Kora Island" FontSize="18" FontFamily="Georgia" VerticalAlignment="Center" Margin="10,0,0,1"/>
+   </StackPanel>
+   <ScrollViewer x:Name="SidebarScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="12,4,12,5">
+     <DockPanel Margin="10,8,10,6">
+      <TextBlock Text="ISLAND" Style="{StaticResource NavGroup}"/>
+      <Border Background="{DynamicResource Stroke}" Height="1" Opacity="0.65" VerticalAlignment="Center"/>
+     </DockPanel>
+     <RadioButton x:Name="NavAppearance" Style="{StaticResource NavItem}" Content="Appearance" Tag="Appearance" Checked="Nav_Checked" Click="Nav_Click" IsChecked="True"/>
+     <RadioButton x:Name="NavBehavior" Style="{StaticResource NavItem}" Content="Behavior" Tag="Behavior" Checked="Nav_Checked" Click="Nav_Click"/>
+     <RadioButton x:Name="NavShortcuts" Style="{StaticResource NavItem}" Content="Shortcuts" Tag="Shortcuts" Checked="Nav_Checked" Click="Nav_Click"/>
+     <RadioButton x:Name="NavModules" Style="{StaticResource NavItem}" Content="Modules" Tag="Modules" Checked="Nav_Checked" Click="Nav_Click"/>
+     <RadioButton x:Name="NavWeather" Style="{StaticResource NavItem}" Content="Weather" Tag="Weather" Checked="Nav_Checked" Click="Nav_Click"/>
+     <DockPanel Margin="10,16,10,6">
+      <TextBlock Text="VOICE" Style="{StaticResource NavGroup}"/>
+      <Border Background="{DynamicResource Stroke}" Height="1" Opacity="0.65" VerticalAlignment="Center"/>
+     </DockPanel>
+     <RadioButton x:Name="NavVoiceGeneral" Style="{StaticResource NavItem}" Content="General" Tag="VoiceGeneral" Checked="Nav_Checked" Click="Nav_Click"/>
+     <RadioButton x:Name="NavVoiceModels" Style="{StaticResource NavItem}" Content="Models" Tag="VoiceModels" Checked="Nav_Checked" Click="Nav_Click"/>
+     <RadioButton x:Name="NavVoiceOutput" Style="{StaticResource NavItem}" Content="Output and text" Tag="VoiceOutput" Checked="Nav_Checked" Click="Nav_Click"/>
+     <RadioButton x:Name="NavVoiceDebug" Style="{StaticResource NavItem}" Content="Debug" Tag="VoiceDebug" Checked="Nav_Checked" Click="Nav_Click" Visibility="Collapsed"/>
+     <RadioButton x:Name="NavVoiceAbout" Style="{StaticResource NavItem}" Content="About" Tag="VoiceAbout" Checked="Nav_Checked" Click="Nav_Click"/>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
+
+  <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+    <Button Style="{StaticResource CaptionButton}" Click="Minimize_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Minimize" AutomationProperties.Name="Minimize">
+     <TextBlock Text="&#xE921;" FontFamily="{StaticResource Glyphs}" FontSize="10"/></Button>
+    <Button Style="{StaticResource CloseCaptionButton}" Click="Cancel_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Close" AutomationProperties.Name="Close">
+     <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource Glyphs}" FontSize="10"/></Button>
+   </StackPanel>
+   <StackPanel Grid.Row="1" Margin="36,6,40,16" MaxWidth="720" HorizontalAlignment="Left">
+    <!-- On a deeper page, the way back up. -->
+    <Button x:Name="BackButton" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,0,0,6" Click="Back_Click" Visibility="Collapsed">
+     <StackPanel Orientation="Horizontal">
+      <TextBlock Text="&#xE72B;" FontFamily="{StaticResource Glyphs}" FontSize="11" VerticalAlignment="Center" Margin="0,1,6,0"/>
+      <TextBlock x:Name="BackText" FontSize="12.5"/>
+     </StackPanel>
+    </Button>
+    <TextBlock x:Name="PageTitle" Text="Appearance" Style="{StaticResource PageTitle}"/>
+    <TextBlock x:Name="PageSubtitle" Text="How the island looks and where it sits." Style="{StaticResource MutedText}" FontSize="12.5" Margin="0,5,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+
+   <!-- Island pages: one scroller, one visible page at a time, saved together. -->
+   <ScrollViewer x:Name="IslandScroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <!-- Pages fill the width up to a comfortable reading measure, then stay left. -->
+    <Grid x:Name="IslandPages" Margin="36,0,30,28"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="720"/></Grid.ColumnDefinitions>
+     <!-- APPEARANCE: the look at a glance. Colors and fine tuning are one level down. -->
+     <StackPanel x:Name="AppearanceSection">
+      <views:IslandPreview x:Name="AppearancePreview" Margin="0,0,0,18"/>
+      <views:SettingsCard>
+       <Border Style="{StaticResource CardBlock}">
+        <StackPanel>
+         <TextBlock Text="Surface" FontSize="13"/>
+         <ListBox x:Name="ThemeSelect" Style="{StaticResource ThemeTiles}" SelectedValuePath="Id" SelectionChanged="Theme_SelectionChanged" Margin="0,12,-10,0" AutomationProperties.Name="Surface theme"/>
+         <TextBlock x:Name="GlassNote" Style="{StaticResource MutedText}" FontSize="11.5" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"
+          Text="Liquid Glass bends the screen behind the island in real time. While it shows, the island is left out of screenshots and screen sharing: that is how it sees behind itself. The captured pixels stay in memory and are never saved."/>
+         <TextBlock x:Name="TransparentNote" Style="{StaticResource MutedText}" FontSize="11.5" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"
+          Text="A see-through tint without screen capture, blur or refraction. A lighter alternative to Liquid Glass."/>
+        </StackPanel>
+       </Border>
+       <views:SettingRow Header="Island landscape" Description="A lakeside pine in the hover preview, player, weather and focus timer. Shows rain, mist or snow when weather is available.">
+        <ComboBox x:Name="LandscapeSelect" Width="170" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Landscape_Changed" AutomationProperties.Name="Island landscape"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Accent" Description="Buttons, highlights and the live bars.">
+        <ListBox x:Name="AccentSelect" Style="{StaticResource AccentSwatches}" SelectedValuePath="Id" SelectionChanged="Accent_SelectionChanged" AutomationProperties.Name="Accent color"/>
+       </views:SettingRow>
+       <views:SettingRow x:Name="CustomAccentRow" Style="{StaticResource SubRow}" Header="Custom color" Description="Any color as #RRGGBB." Visibility="Collapsed">
+        <StackPanel Orientation="Horizontal">
+         <Border x:Name="AccentSwatch" Width="34" Height="34" CornerRadius="8" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Margin="0,0,8,0"/>
+         <TextBox x:Name="AccentHexBox" Width="104" MaxLength="7" TextChanged="AccentHex_TextChanged" AutomationProperties.Name="Custom accent hex color" ToolTip="A color like #FF5577"/>
+         <Button Content="Pick…" Click="PickAccent_Click" Margin="8,0,0,0" AutomationProperties.Name="Choose a custom accent color"/>
+        </StackPanel>
+       </views:SettingRow>
+       <views:SettingRow x:Name="AnimationRow" Header="Animation" Description="Brings the accent to life, on the island and here.">
+        <ComboBox x:Name="AnimationSelect" Width="240" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Animation_Changed"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Outline" Description="Lights the island's edge, open or collapsed, separately from the accent. Off shows the plain edge.">
+        <ComboBox x:Name="GlowSelect" Width="240" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Glow_Changed" AutomationProperties.Name="Outline"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Equalizer" Description="Small bars hanging from the bottom of the bar and the notch that move with whatever your PC plays. Quiet playback moves them gently; loud playback fills them out.">
+        <CheckBox x:Name="EqualizerCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Style="{StaticResource SubRow}" Header="Bar length" Description="How far the longest bars hang below the island." IsEnabled="{Binding IsChecked, ElementName=EqualizerCheck}">
+        <StackPanel Orientation="Horizontal">
+         <Slider x:Name="EqualizerLengthSlider" Width="180" Minimum="4" Maximum="16" SmallChange="1" LargeChange="2" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="EqualizerLength_Changed" AutomationProperties.Name="Equalizer bar length"/>
+         <TextBlock x:Name="EqualizerLengthText" Width="48" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>
+        </StackPanel>
+       </views:SettingRow>
+       <views:SettingRow Style="{StaticResource SubRow}" Header="Equalizer color" Description="Theme follows the accent and its animation. Album art fades between the two main colors of the cover that's playing, and uses the accent when there isn't one. Custom uses two colors you pick." IsEnabled="{Binding IsChecked, ElementName=EqualizerCheck}">
+        <Border Style="{StaticResource SegmentTrack}">
+         <StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="EqualizerThemeRadio" GroupName="EqualizerColors" Content="Theme" Style="{StaticResource Segment}" Checked="EqualizerColors_Changed" AutomationProperties.Name="Equalizer follows the theme"/>
+          <RadioButton x:Name="EqualizerArtRadio" GroupName="EqualizerColors" Content="Album art" Style="{StaticResource Segment}" Checked="EqualizerColors_Changed" AutomationProperties.Name="Equalizer takes the album art's colors"/>
+          <RadioButton x:Name="EqualizerCustomRadio" GroupName="EqualizerColors" Content="Custom" Style="{StaticResource Segment}" Checked="EqualizerColors_Changed" AutomationProperties.Name="Equalizer uses custom colors"/>
+         </StackPanel>
+        </Border>
+       </views:SettingRow>
+       <views:SettingRow x:Name="EqualizerCustomRow" Style="{StaticResource SubRow}" Header="Custom colors" Description="Left to right, as #RRGGBB. The same color twice makes it solid." Visibility="Collapsed" IsEnabled="{Binding IsChecked, ElementName=EqualizerCheck}">
+        <StackPanel Orientation="Horizontal">
+         <Button Padding="3" Margin="0,0,6,0" Click="EqualizerSwatch_Click" Tag="Start" ToolTip="Pick the left color" AutomationProperties.Name="Pick the left equalizer color">
+          <Border x:Name="EqualizerStartSwatch" Width="26" Height="26" CornerRadius="6" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"/>
+         </Button>
+         <TextBox x:Name="EqualizerStartBox" Width="84" MaxLength="7" TextChanged="EqualizerHex_TextChanged" AutomationProperties.Name="Equalizer left color"/>
+         <TextBlock Text="→" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource MutedText}"/>
+         <Button Padding="3" Margin="0,0,6,0" Click="EqualizerSwatch_Click" Tag="End" ToolTip="Pick the right color" AutomationProperties.Name="Pick the right equalizer color">
+          <Border x:Name="EqualizerEndSwatch" Width="26" Height="26" CornerRadius="6" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"/>
+         </Button>
+         <TextBox x:Name="EqualizerEndBox" Width="84" MaxLength="7" TextChanged="EqualizerHex_TextChanged" AutomationProperties.Name="Equalizer right color"/>
+        </StackPanel>
+       </views:SettingRow>
+       <views:SettingRow Header="Show the time on the collapsed island">
+        <CheckBox x:Name="ClockCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <views:SettingsCard Margin="0,18,0,0">
+       <views:DrillRow Header="Advanced colors" Description="Every color on the island, and how fast and strong the animation is." Tag="AppearanceColors" Click="PageLink_Click"/>
+       <views:DrillRow Header="Advanced appearance" Description="Album-art color, reduced motion, clock format, size and position." Tag="AppearanceAdvanced" Click="PageLink_Click"/>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <StackPanel x:Name="AppearanceColorsSection" Visibility="Collapsed">
+      <views:IslandPreview x:Name="ColorsPreview" Margin="0,0,0,18"/>
+      <TextBlock Text="ANIMATION" Style="{StaticResource CardLabel}" Margin="4,0,0,9"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Animation" Description="The same choice as on the Appearance page.">
+        <ComboBox x:Name="AnimationSelect2" Width="240" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Animation_Changed"/>
+       </views:SettingRow>
+       <views:SettingRow x:Name="SpeedRow" Style="{StaticResource SubRow}" Header="Speed">
+        <StackPanel Orientation="Horizontal">
+         <Slider x:Name="SpeedSlider" Width="180" Minimum="0.25" Maximum="3" SmallChange="0.05" LargeChange="0.25" VerticalAlignment="Center" ValueChanged="Slider_Changed" AutomationProperties.Name="Animation speed"/>
+         <TextBlock x:Name="SpeedText" Width="48" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>
+        </StackPanel>
+       </views:SettingRow>
+       <views:SettingRow Style="{StaticResource SubRow}" x:Name="StrengthRow" Header="Strength" Description="How deep a breath, how bright a shimmer, how wide an aurora, how many rainbow bands.">
+        <StackPanel Orientation="Horizontal">
+         <Slider x:Name="StrengthSlider" Width="180" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" VerticalAlignment="Center" ValueChanged="Slider_Changed" AutomationProperties.Name="Animation strength"/>
+         <TextBlock x:Name="StrengthText" Width="48" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>
+        </StackPanel>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="COLORS" Style="{StaticResource CardLabel}"/>
+      <TextBlock Text="Each starts at the surface's own color. Type #RRGGBB, or #AARRGGBB to let the background show through, or click a swatch to pick." Style="{StaticResource PageNote}" Margin="4,0,4,10"/>
+      <views:SettingsCard x:Name="ColorRows"/>
+      <views:SettingsCard Margin="0,18,0,0">
+       <views:SettingRow Header="Reset all colors" Description="Back to the surface's own colors. The accent stays.">
+        <Button Content="Reset" Click="ResetColors_Click"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <StackPanel x:Name="AppearanceAdvancedSection" Visibility="Collapsed">
+      <TextBlock Text="EFFECTS" Style="{StaticResource CardLabel}" Margin="4,0,0,9"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Take color from the album art" Description="The outline and the live bars glow with the colors of the cover.">
+        <CheckBox x:Name="ArtTintCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Reduce motion" Description="The island resizes without animating, the clock digits don't roll, and the accent and outline stay still.">
+        <CheckBox x:Name="MotionCheck" Style="{StaticResource Switch}" Checked="Preview_Changed" Unchecked="Preview_Changed"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+
+      <TextBlock Text="CLOCK" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Time format" Description="Hovered or opened, the island always shows the time with seconds at the top right.">
+        <Border Style="{StaticResource SegmentTrack}">
+         <StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="Clock12Radio" GroupName="ClockFormat" Content="12-hour" Style="{StaticResource Segment}" AutomationProperties.Name="12-hour time"/>
+          <RadioButton x:Name="Clock24Radio" GroupName="ClockFormat" Content="24-hour" Style="{StaticResource Segment}" AutomationProperties.Name="24-hour time"/>
+         </StackPanel>
+        </Border>
+       </views:SettingRow>
+      </views:SettingsCard>
+
+      <TextBlock Text="SIZE AND POSITION" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Monitor" Description="A disconnected monitor falls back to your primary display.">
+        <ComboBox x:Name="MonitorSelect" Width="240" DisplayMemberPath="Label" SelectedValuePath="Id"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Distance from the top" Description="Below the top of the work area, from 0 to 1000.">
+        <TextBox x:Name="TopBox" Style="{StaticResource NumberBox}" Tag="px" MaxLength="8"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Horizontal offset" Description="From the center of the screen. Negative moves it left.">
+        <TextBox x:Name="HorizontalBox" Style="{StaticResource NumberBox}" Tag="px" MaxLength="8"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Collapsed width" Description="From 180 to 300.">
+        <TextBox x:Name="CompactBox" Style="{StaticResource NumberBox}" Tag="px" MaxLength="6"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Opened width" Description="From 380 to 520.">
+        <TextBox x:Name="ExpandedBox" Style="{StaticResource NumberBox}" Tag="px" MaxLength="6"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <!-- BEHAVIOR: the few choices most people make. Timings and gestures are one level down. -->
+     <StackPanel x:Name="BehaviorSection" Visibility="Collapsed">
+      <views:SettingsCard>
+       <views:SettingRow Header="Rest as a thin notch" Description="Hover the notch at the top edge to open the island. Dictation and alerts still drop it down.">
+        <CheckBox x:Name="AlwaysPeekCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Keep the bar showing" Description="Rest as the bar at the top edge instead of the notch. Fullscreen apps still tuck it away, and the Minimize shortcut does too." IsEnabled="{Binding IsChecked, ElementName=AlwaysPeekCheck}">
+        <CheckBox x:Name="StayDownCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Preview on hover" Description="A quick look at what's playing, the lyric and the temperature.">
+        <CheckBox x:Name="HoverCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Hide over fullscreen apps" Description="Games and video on the island's monitor.">
+        <CheckBox x:Name="FullscreenCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow x:Name="StartupRow" Header="Start when I sign in to Windows">
+        <CheckBox x:Name="StartupCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <views:SettingsCard Margin="0,18,0,0">
+       <views:DrillRow Header="Advanced behavior" Description="Hover and close timings, the fullscreen notch, scroll and swipe gestures, the microphone dot." Tag="BehaviorAdvanced" Click="PageLink_Click"/>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <StackPanel x:Name="BehaviorAdvancedSection" Visibility="Collapsed">
+      <TextBlock Text="TIMING" Style="{StaticResource CardLabel}" Margin="4,0,0,9"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Hover delay" Description="How long to hover before the preview opens, from 100 to 2000." IsEnabled="{Binding IsChecked, ElementName=HoverCheck}">
+        <TextBox x:Name="HoverBox" Style="{StaticResource NumberBox}" Tag="ms" MaxLength="5"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Close the preview after" Description="How long the preview, or a notch that dropped down, waits once the pointer leaves. From 150 to 2500.">
+        <TextBox x:Name="CollapseBox" Style="{StaticResource NumberBox}" Tag="ms" MaxLength="5"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Close the opened island after" Description="Once the pointer has been away this long, from 0 to 120. 0 keeps it open until you close it.">
+        <TextBox x:Name="ExpandedCloseBox" Style="{StaticResource NumberBox}" Tag="s" MaxLength="3"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+
+      <TextBlock Text="FULLSCREEN APPS" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Leave a notch to hover" Description="While hidden over a fullscreen app, a thin notch stays at the top edge; hover it to drop the island down." IsEnabled="{Binding IsChecked, ElementName=FullscreenCheck}">
+        <CheckBox x:Name="PeekCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+
+      <TextBlock Text="GESTURES AND INDICATORS" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Scroll to change the volume" Description="Over the collapsed island. Turning it up unmutes, like the volume keys.">
+        <CheckBox x:Name="ScrollCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Swipe to skip tracks" Description="Swipe sideways, or Shift+scroll, over the island.">
+        <CheckBox x:Name="SwipeCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Microphone dot" Description="A red dot while any app uses the microphone.">
+        <CheckBox x:Name="MicDotCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <StackPanel x:Name="ShortcutsSection" Visibility="Collapsed">
+      <TextBlock Text="Click a box and press the keys: Ctrl or Alt plus a key. Backspace clears it. Only these combinations are registered; other keystrokes are never recorded."
+       Style="{StaticResource PageNote}" Margin="4,0,4,14"/>
+      <views:SettingsCard x:Name="ShortcutRows"/>
+      <TextBlock Style="{StaticResource PageNote}" Margin="4,14,4,0">
+       <Run Text="The dictation shortcut and push-to-talk are under"/>
+       <Hyperlink Tag="VoiceGeneral" Click="PageLink_Click" Foreground="{DynamicResource Accent}">Voice › General</Hyperlink><Run Text="."/>
+      </TextBlock>
+     </StackPanel>
+
+     <!-- MODULES: one switch each, with what it sends. Each one's options are one level down. -->
+     <StackPanel x:Name="ModulesSection" Visibility="Collapsed">
+      <views:SettingsCard>
+       <views:SettingRow Header="Music and media" Description="What's playing in any app, with its controls.">
+        <CheckBox x:Name="MediaCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Synced lyrics" Description="Sends only the song title and artist to LRCLIB (lrclib.net).">
+        <CheckBox x:Name="LyricsCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Sound devices and system volume" Description="Output and microphone controls, volume alerts and scroll control.">
+        <CheckBox x:Name="AudioCheck" Style="{StaticResource Switch}" Checked="ControlFeature_Checked"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Weather" Description="Forecasts from Open-Meteo. Choose your city under Island → Weather.">
+        <CheckBox x:Name="WeatherCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Clipboard history" Description="Text, images and copied files. Skips content marked private by its source app.">
+        <CheckBox x:Name="ClipboardCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Translation" Description="Translate selected text from other languages with a shortcut, on this PC. Needs a one-time download.">
+        <CheckBox x:Name="TranslationCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="File shelf" Description="Drop files on the island and drag them out later.">
+        <CheckBox x:Name="ShelfCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Battery" Description="When Windows reports a battery.">
+        <CheckBox x:Name="BatteryCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Timers and focus" Description="Countdowns, focus sessions and breaks.">
+        <CheckBox x:Name="TimersCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Controls tab" Description="Show sound, display and accessory controls together on the island.">
+        <CheckBox x:Name="ControlsCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="App volume mixer" Description="Volume, mute and live levels for each app in Controls.">
+        <CheckBox x:Name="AudioMixerCheck" Style="{StaticResource Switch}" Checked="ControlFeature_Checked"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Monitor brightness" Description="Brightness sliders for supported monitors and laptop screens in Controls.">
+        <CheckBox x:Name="BrightnessCheck" Style="{StaticResource Switch}" Checked="ControlFeature_Checked"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Accessory batteries" Description="Battery readings for supported headphones, mice, keyboards and Xbox controllers in Controls.">
+        <CheckBox x:Name="AccessoriesCheck" Style="{StaticResource Switch}" Checked="ControlFeature_Checked"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Drop" Description="Share with phones and nearby devices while enabled.">
+        <CheckBox x:Name="DropCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow x:Name="DictationRow" Header="Kora Voice dictation" Description="Speak and Kora types for you, on this PC with no cloud. Set it up under Voice.">
+        <CheckBox x:Name="DictationCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Companions" Description="Pets and habitats on the island.">
+        <CheckBox x:Name="CompanionsCheck" Style="{StaticResource Switch}" AutomationProperties.Name="Companions"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <views:SettingsCard Margin="0,18,0,0">
+       <views:DrillRow Header="Weather settings" Description="Choose your city, add more places and set temperature units." Tag="Weather" Click="PageLink_Click"/>
+       <views:DrillRow Header="Translation settings" Description="Download the translator and choose the language to translate into." Tag="Translation" Click="PageLink_Click"/>
+       <views:DrillRow Header="Module options" Description="Focus lengths, clipboard pins, sharing, device controls and battery alerts." Tag="ModulesAdvanced" Click="PageLink_Click"/>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <StackPanel x:Name="WeatherSection" Visibility="Collapsed">
+      <views:SettingsCard>
+       <views:SettingRow Header="Show weather on the island" Description="Forecasts from Open-Meteo, with no account required.">
+        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsChecked, ElementName=WeatherCheck, Mode=TwoWay}" AutomationProperties.Name="Show weather on the island"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Temperature units">
+        <Border Style="{StaticResource SegmentTrack}">
+         <StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="FahrenheitRadio" GroupName="Units" Content="°F" Style="{StaticResource Segment}" AutomationProperties.Name="Fahrenheit"/>
+          <RadioButton x:Name="CelsiusRadio" GroupName="Units" Content="°C" Style="{StaticResource Segment}" AutomationProperties.Name="Celsius"/>
+         </StackPanel>
+        </Border>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="YOUR CITY" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <Border Style="{StaticResource CardBlock}"><views:PlacePicker x:Name="Picker"/></Border>
+      </views:SettingsCard>
+     </StackPanel>
+
+     <StackPanel x:Name="TranslationSection" Visibility="Collapsed">
+      <views:SettingsCard>
+       <views:SettingRow Header="Translation" Description="Runs on this PC. Nothing you select or copy is sent anywhere.">
+        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsChecked, ElementName=TranslationCheck, Mode=TwoWay}" AutomationProperties.Name="Translation"/>
+       </views:SettingRow>
+       <views:SettingRow x:Name="TranslateShortcutRow" Header="Translate the selected text" Description="Select text in any app and press the shortcut. The island drops down with the translation as it's written, with Copy and Replace." IsEnabled="{Binding IsChecked, ElementName=TranslationCheck}">
+        <Button Content="Change" Tag="Shortcuts" Click="PageLink_Click" AutomationProperties.Name="Change the translate shortcut"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Translate as you copy" Description="Text you copy in another language also gets a translation in Clipboard history. Every text clip has a Translate button either way." IsEnabled="{Binding IsChecked, ElementName=TranslationCheck}">
+        <CheckBox x:Name="TranslationAutoCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Translate into" IsEnabled="{Binding IsChecked, ElementName=TranslationCheck}">
+        <ComboBox x:Name="TranslationTargetSelect" Width="240" DisplayMemberPath="Label" SelectedValuePath="Id"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="TRANSLATOR" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow x:Name="TranslatorRow" Header="Translation model">
+        <Button x:Name="TranslatorButton" MinWidth="110" Click="TranslatorButton_Click"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Style="{StaticResource PageNote}" Margin="4,14,4,0" TextWrapping="Wrap"
+       Text="Index Translate 2B (Apache 2.0) through llama.cpp (MIT), downloaded separately from their official releases and checked before use. It runs on this PC's processor, with thinking disabled, and closes ten minutes after the last translation to give back the memory. Machine translation can be wrong, most often with idioms, slang and single words: check anything that matters."/>
+     </StackPanel>
+
+     <StackPanel x:Name="ModulesAdvancedSection" Visibility="Collapsed">
+      <TextBlock Text="TIMERS AND FOCUS" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard IsEnabled="{Binding IsChecked, ElementName=TimersCheck}">
+       <views:SettingRow Header="Play a completion sound"><CheckBox x:Name="TimerSoundCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Focus session" Description="1 to 120 minutes."><TextBox x:Name="FocusWorkBox" Style="{StaticResource NumberBox}" Tag="min" MaxLength="3"/></views:SettingRow>
+       <views:SettingRow Header="Short break"><TextBox x:Name="FocusBreakBox" Style="{StaticResource NumberBox}" Tag="min" MaxLength="3"/></views:SettingRow>
+       <views:SettingRow Header="Long break" Description="After every fourth focus session."><TextBox x:Name="FocusLongBreakBox" Style="{StaticResource NumberBox}" Tag="min" MaxLength="3"/></views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="CLIPBOARD" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard IsEnabled="{Binding IsChecked, ElementName=ClipboardCheck}">
+       <views:SettingRow Header="Capture images"><CheckBox x:Name="ClipboardImagesCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Capture copied files"><CheckBox x:Name="ClipboardFilesCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Keep pinned clips" Description="Pins are encrypted for your Windows account. Recent history stays in memory."><CheckBox x:Name="KeepPinnedClipsCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="CONTROLS" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Switch calls too" Description="Use the chosen output for communications as well." IsEnabled="{Binding IsChecked, ElementName=AudioCheck}"><CheckBox x:Name="AudioSwitchCallsCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Link brightness sliders" IsEnabled="{Binding IsChecked, ElementName=BrightnessCheck}"><CheckBox x:Name="BrightnessLinkedCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Low accessory battery reminders" IsEnabled="{Binding IsChecked, ElementName=AccessoriesCheck}"><CheckBox x:Name="AccessoryAlertsCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Remind me at" Description="5 to 40 percent." IsEnabled="{Binding IsChecked, ElementName=AccessoriesCheck}"><TextBox x:Name="AccessoryLowBox" Style="{StaticResource NumberBox}" Tag="%" MaxLength="2"/></views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="DROP" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Work with the LocalSend app" Description="Encrypted transfers to nearby LocalSend devices."><CheckBox x:Name="DropLocalSendCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow x:Name="DropTailscaleRow" Header="Also reachable over Tailscale" Description="Allow your Tailscale devices to connect."><CheckBox x:Name="DropTailscaleCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Copy received text to the clipboard"><CheckBox x:Name="DropCopyTextCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Device name"><TextBox x:Name="DropNameBox" Width="200" MaxLength="40" AutomationProperties.Name="Drop device name"/></views:SettingRow>
+       <views:SettingRow Header="Receive folder" Description="Empty uses Downloads\Kora."><StackPanel><TextBox x:Name="DropFolderBox" Width="200" AutomationProperties.Name="Drop receive folder"/><Button Content="Choose folder" Click="DropFolder_Click" Margin="0,5,0,0"/></StackPanel></views:SettingRow>
+       <views:SettingRow Header="Browser port" Description="1024 to 65535, except 53317."><TextBox x:Name="DropPortBox" Style="{StaticResource NumberBox}" MaxLength="5"/></views:SettingRow>
+       <views:SettingRow Header="Remembered devices"><Button Content="Forget all devices" Click="ForgetDrop_Click"/></views:SettingRow>
+      </views:SettingsCard>
+      <TextBlock Text="FILE SHELF" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Keep the shelf between launches" Description="Only file paths are stored on this PC, not copies of your files." IsEnabled="{Binding IsChecked, ElementName=ShelfCheck}">
+        <CheckBox x:Name="PersistShelfCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+
+      <TextBlock Text="BATTERY" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard IsEnabled="{Binding IsChecked, ElementName=BatteryCheck}">
+       <views:SettingRow Header="Charging and low-battery alerts">
+        <CheckBox x:Name="BatteryAlertsCheck" Style="{StaticResource Switch}"/>
+       </views:SettingRow>
+       <views:SettingRow Style="{StaticResource SubRow}" Header="Low battery at" Description="From 5 to 40.">
+        <TextBox x:Name="LowBatteryBox" Style="{StaticResource NumberBox}" Tag="%" MaxLength="2"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+
+      <TextBlock Text="TROUBLESHOOTING" Style="{StaticResource CardLabel}"/>
+      <views:SettingsCard>
+       <views:SettingRow Header="Reconnect modules" Description="Restarts media, volume and battery if one stopped updating.">
+        <Button Content="Reconnect" Click="Retry_Click"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Data folder" Description="Settings, shelf, notes and the log. None of it is encrypted.">
+        <Button Content="Open" Click="DataFolder_Click"/>
+       </views:SettingRow>
+       <views:SettingRow Header="Reset preferences" Description="Loads the defaults into this window. Nothing changes until you save, and your shelf and notes stay.">
+        <Button Content="Reset" Click="Reset_Click"/>
+       </views:SettingRow>
+      </views:SettingsCard>
+     </StackPanel>
+    </Grid>
+   </ScrollViewer>
+   <!-- Voice pages are created on first visit and talk to the engine directly. -->
+   <ScrollViewer x:Name="VoiceScroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="Collapsed">
+    <Grid Margin="36,0,30,28"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="720"/></Grid.ColumnDefinitions>
+     <ContentControl x:Name="VoiceHost" Focusable="False"/>
+    </Grid>
+   </ScrollViewer>
+
+   <Border Grid.Row="3" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="36,12,20,14">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+      <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock x:Name="FooterHint" Style="{StaticResource MutedText}" FontSize="11.5" TextWrapping="Wrap"/>
+     </StackPanel>
+     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+      <Button x:Name="CancelButton" Content="Cancel" MinWidth="92" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0"/>
+      <Button x:Name="SaveButton" Content="Save changes" MinWidth="124" Style="{StaticResource PrimaryButton}" Click="Save_Click" IsDefault="True"/>
+     </StackPanel>
+    </Grid>
+   </Border>
+  </Grid>
+ </Grid>
+</Window>

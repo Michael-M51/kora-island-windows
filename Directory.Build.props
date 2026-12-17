@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Version>0.3.2</Version>
+    <Authors>Kora Island contributors</Authors>
+    <Product>Kora Island</Product>
+    <Company>Kora</Company>
+    <Copyright>Copyright (c) 2026 Kora Island contributors</Copyright>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KoraIsland.VoiceObserver/KoraIsland.VoiceObserver.csproj"/>
+    <Project Path="src/KoraIsland.Core/KoraIsland.Core.csproj"/>
+    <Project Path="src/KoraIsland.Drop/KoraIsland.Drop.csproj"/>
+    <Project Path="src/KoraIsland.App/KoraIsland.App.csproj"/>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KoraIsland.App.Tests/KoraIsland.App.Tests.csproj"/>
+    <Project Path="tests/KoraIsland.VoiceObserver.Tests/KoraIsland.VoiceObserver.Tests.csproj"/>
+    <Project Path="tests/KoraIsland.Core.Tests/KoraIsland.Core.Tests.csproj"/>
+    <Project Path="tests/KoraIsland.Drop.Tests/KoraIsland.Drop.Tests.csproj"/>
+    <Project Path="tests/KoraIsland.Translator.Tests/KoraIsland.Translator.Tests.csproj"/>
+  </Folder>
+</Solution>

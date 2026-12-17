@@ -1,0 +1,28 @@
+name: Windows build and regression tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Windows shortcut and mouse release tests
+        working-directory: engine/vendor/handy-keys
+        run: cargo test --release --locked --lib
+      - name: Run core, Drop and WPF tests and publish Windows x64
+        shell: cmd
+        run: call Build.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kora-Island-win-x64
+          path: artifacts/win-x64/
+          if-no-files-found: error

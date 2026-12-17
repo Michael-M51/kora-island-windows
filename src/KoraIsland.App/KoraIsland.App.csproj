@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>KoraIsland</AssemblyName>
+    <RootNamespace>KoraIsland.App</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>false</PublishSingleFile>
+    <ApplicationIcon>Assets/KoraIsland.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KoraIsland.App.Tests"/>
+    <ProjectReference Include="../KoraIsland.Core/KoraIsland.Core.csproj"/>
+    <ProjectReference Include="../KoraIsland.Drop/KoraIsland.Drop.csproj"/>
+    <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+    <PackageReference Include="Panlingo.LanguageIdentification.FastText" Version="0.8.1"/>
+    <PackageReference Include="QRCoder" Version="1.8.0"/>
+    <PackageReference Include="System.Management" Version="10.0.12"/>
+  </ItemGroup>
+  <ItemGroup><Resource Include="Assets/Companions/**/*.png"/><Resource Include="Assets/Companions/**/*.wav"/><Resource Include="Assets/Companions/manifest.json"/></ItemGroup>
+  <ItemGroup><Resource Include="Assets/Lake/*.png"/></ItemGroup>
+  <!-- Compiled at runtime by GlassEffect with the D3D compiler that ships with Windows. -->
+  <ItemGroup><EmbeddedResource Include="Views/LiquidGlass.hlsl" LogicalName="KoraIsland.App.Views.LiquidGlass.hlsl"/></ItemGroup>
+</Project>

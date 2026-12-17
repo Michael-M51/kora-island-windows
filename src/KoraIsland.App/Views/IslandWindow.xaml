@@ -1,0 +1,452 @@
+<Window x:Class="KoraIsland.App.Views.IslandWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Kora Island" Width="224" Height="40" WindowStyle="None" ResizeMode="NoResize"
+ AllowsTransparency="True" Background="Transparent" Foreground="{DynamicResource Text}" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+ UseLayoutRounding="True" SnapsToDevicePixels="True" AllowDrop="True"
+ Loaded="Window_Loaded" SourceInitialized="Window_SourceInitialized" SizeChanged="Window_SizeChanged"
+ MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave" MouseWheel="Window_MouseWheel" PreviewKeyDown="Window_PreviewKeyDown"
+ PreviewDragEnter="Window_DragEnter" PreviewDragOver="Window_DragOver" PreviewDragLeave="Window_DragLeave" PreviewDrop="Window_Drop"
+ xmlns:views="clr-namespace:KoraIsland.App.Views"
+ Closing="Window_Closing" Closed="Window_Closed" AutomationProperties.Name="Kora Island desktop controls">
+ <Window.Resources>
+  <views:ThumbnailConverter x:Key="Thumbnail"/>
+  <FontFamily x:Key="Glyphs">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <Style x:Key="Transport" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="FontFamily" Value="{StaticResource Glyphs}"/>
+   <Setter Property="FontSize" Value="17"/>
+   <Setter Property="Width" Value="44"/>
+   <Setter Property="Height" Value="44"/>
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="28">
+     <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
+      Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.86"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.66"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.38"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+ <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+ <!-- The island itself. It grows and shrinks inside a window that holds still for the whole animation (IslandWindow.Morph). -->
+ <Grid x:Name="IslandFrame" Width="224" Height="40" HorizontalAlignment="Center" VerticalAlignment="Top">
+ <Border x:Name="IslandSurface" Background="{DynamicResource IslandBackground}" BorderBrush="{DynamicResource GlowStroke}" BorderThickness="1" CornerRadius="20" ClipToBounds="True">
+  <Grid>
+   <!-- Real Liquid Glass: the screen behind the island, bent by a shader (LiquidGlassLayer). The backdrop is pinned to the screen, not stretched to the island: a brush that shows the part of the captured picture behind the island. -->
+   <Grid x:Name="GlassLayer" Background="Transparent" IsHitTestVisible="False" Visibility="Collapsed" ClipToBounds="True">
+    <Rectangle x:Name="GlassBackdrop"><Rectangle.Effect><BlurEffect Radius="4" RenderingBias="Performance"/></Rectangle.Effect></Rectangle>
+   </Grid>
+   <!-- Liquid Glass sheen (transparent in other themes). -->
+   <Rectangle x:Name="GlassSheenOverlay" Fill="{DynamicResource GlassSheen}" IsHitTestVisible="False"/>
+   <!-- Laid out once at the size it is heading for; the growing island reveals it instead of reflowing it every frame. -->
+   <Grid x:Name="IslandContent" HorizontalAlignment="Center" VerticalAlignment="Top" Width="222" Height="38">
+   <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <Button Style="{StaticResource QuietButton}" Padding="14,0" MinHeight="0" Click="Header_Click" HorizontalContentAlignment="Stretch"
+    AutomationProperties.Name="Expand or collapse Kora Island" ToolTip="Open controls · Drag files here to collect them">
+    <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+    <Grid>
+     <!-- Equal space beside the visible clock keeps it centered as the title and weather change. -->
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+      <ColumnDefinition><ColumnDefinition.Style><Style TargetType="ColumnDefinition">
+       <Setter Property="Width" Value="Auto"/>
+       <Style.Triggers><DataTrigger Binding="{Binding ClockVisibility}" Value="Visible"><Setter Property="Width" Value="*"/></DataTrigger></Style.Triggers>
+      </Style></ColumnDefinition.Style></ColumnDefinition>
+     </Grid.ColumnDefinitions>
+     <Grid ClipToBounds="True"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{Binding CompactSymbol}" Visibility="{Binding CompactSymbolVisibility}" Foreground="{DynamicResource Accent}" FontSize="16" VerticalAlignment="Center"/>
+     <Border x:Name="LakeMark" Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Left" VerticalAlignment="Center"
+             IsHitTestVisible="False" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <Border Width="22" Height="22" CornerRadius="6" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{Binding CompactArtVisibility}">
+      <Border.Background><ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill"/></Border.Background>
+     </Border>
+     <views:ScrollingText Grid.Column="1" Text="{Binding CompactTitle}" IsScrollingEnabled="{Binding CompactTitleScrollingEnabled}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="{Binding CompactTitle}"/>
+     <Ellipse Grid.Column="2" Width="7" Height="7" Fill="#FF5A4E" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="{Binding MicDotVisibility}" ToolTip="{Binding MicDotTip}"/>
+     </Grid>
+     <views:IslandClock x:Name="Clock" Grid.Column="1" Visibility="{Binding ClockVisibility}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0" AutomationProperties.Name="Clock"/>
+     <Grid Grid.Column="2" HorizontalAlignment="Right" ClipToBounds="True"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{Binding HoverWeather}" Visibility="{Binding HoverWeatherVisibility}" Foreground="{DynamicResource Accent}" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="Temperature"/>
+     <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding CloseVisibility}" VerticalAlignment="Center">
+      <TextBlock Text="Close" Style="{StaticResource MutedText}" FontSize="11" FontWeight="SemiBold"/>
+      <TextBlock Text="&#xE70E;" FontFamily="{StaticResource Glyphs}" FontSize="10" VerticalAlignment="Center" Margin="6,1,0,0"/>
+     </StackPanel>
+     <TextBlock Grid.Column="1" Text="{Binding CompactTail}" Visibility="{Binding TailVisibility}" Foreground="{DynamicResource Accent}" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center"/>
+     <!-- Live output level from the Windows endpoint meter, not a canned animation. -->
+     <StackPanel Grid.Column="1" Orientation="Horizontal" Height="14" VerticalAlignment="Center" Visibility="{Binding BarsVisibility}" AutomationProperties.Name="Output level">
+      <Rectangle x:Name="Bar0" Width="3" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Glow}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+      <Rectangle x:Name="Bar1" Width="3" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Glow}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+      <Rectangle x:Name="Bar2" Width="3" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Glow}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+      <Rectangle x:Name="Bar3" Width="3" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Glow}" VerticalAlignment="Center"/>
+     </StackPanel>
+     </Grid>
+    </Grid>
+   </Button>
+   <Grid Grid.Row="1" Visibility="{Binding PreviewVisibility}" Margin="18,0,18,12" Background="Transparent" MouseLeftButtonUp="Preview_Click">
+    <!-- The voice engine's recording pill, now part of the island: meter, status, timer, cancel, and your totals. -->
+    <Grid Visibility="{Binding DictationHudVisibility}" VerticalAlignment="Center">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="32"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <!-- Live words from a streaming model: two lines, newest at the bottom, older words slide out of the top. -->
+     <Grid Visibility="{Binding LiveWordsVisibility}" Height="40" Margin="0,0,0,6" ClipToBounds="True">
+      <TextBlock Text="{Binding LiveWordsText}" FontSize="13" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" VerticalAlignment="Bottom" AutomationProperties.Name="Live transcript"/>
+     </Grid>
+     <Grid Grid.Row="1" Visibility="{Binding HudListeningVisibility}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
+      <StackPanel x:Name="HudSpectrum" Orientation="Horizontal" Height="24" VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.Name="Microphone spectrum"/>
+      <TextBlock x:Name="HudLevel" Grid.Column="1" Text="0%" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Glow}"/>
+      <TextBlock x:Name="HudStatus" Grid.Column="2" Text="Measuring" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock x:Name="HudTimer" Grid.Column="3" Text="0:00" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" Margin="8,0,6,0" Style="{StaticResource MutedText}"/>
+      <Button Grid.Column="4" Click="HudCancel_Click" Style="{StaticResource QuietButton}" Padding="0" MinHeight="0" Height="26" ToolTip="Cancel" AutomationProperties.Name="Cancel dictation">
+       <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"/>
+      </Button>
+     </Grid>
+     <StackPanel Grid.Row="1" Visibility="{Binding HudWorkingVisibility}" Orientation="Horizontal" VerticalAlignment="Center">
+      <TextBlock Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource Glow}" VerticalAlignment="Center" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
+       <TextBlock.RenderTransform><RotateTransform/></TextBlock.RenderTransform>
+       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+        <MultiDataTrigger>
+         <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+          <Condition Binding="{Binding MotionEnabled}" Value="True"/>
+         </MultiDataTrigger.Conditions>
+         <MultiDataTrigger.EnterActions><BeginStoryboard Name="Spin"><Storyboard>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1.1" RepeatBehavior="Forever"/>
+         </Storyboard></BeginStoryboard></MultiDataTrigger.EnterActions>
+         <MultiDataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Spin"/></MultiDataTrigger.ExitActions>
+        </MultiDataTrigger>
+       </Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+      <TextBlock Text="{Binding HudWorkingLabel}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     </StackPanel>
+     <StackPanel Grid.Row="2" Visibility="{Binding HudTotalsVisibility}" Orientation="Horizontal" Margin="0,6,0,0" AutomationProperties.Name="Dictation totals">
+      <TextBlock Text="Words " Style="{StaticResource MutedText}" FontSize="11"/><TextBlock Text="{Binding HudWords}" FontSize="11" FontWeight="SemiBold" Margin="0,0,16,0"/>
+      <TextBlock Text="Saved " Style="{StaticResource MutedText}" FontSize="11"/><TextBlock Text="{Binding HudSaved}" FontSize="11" FontWeight="SemiBold" Margin="0,0,16,0"/>
+      <TextBlock Text="Dict. " Style="{StaticResource MutedText}" FontSize="11"/><TextBlock Text="{Binding HudDictations}" FontSize="11" FontWeight="SemiBold"/>
+     </StackPanel>
+    </Grid>
+    <!-- The translate shortcut's card: languages and what's happening, the words as they come, then Copy and Replace. -->
+    <Grid Visibility="{Binding LiveCardVisibility}" AutomationProperties.Name="Translation">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <DockPanel>
+      <Button DockPanel.Dock="Right" Click="LiveClose_Click" Style="{StaticResource QuietButton}" Padding="0" MinHeight="0" Height="22" Width="26"
+       ToolTip="{Binding LiveCloseLabel}" AutomationProperties.Name="{Binding LiveCloseLabel}">
+       <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+      </Button>
+      <TextBlock Text="&#xE8C1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Glow}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+      <TextBlock Text="{Binding LiveLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+      <Ellipse Width="5" Height="5" Fill="{DynamicResource Glow}" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="{Binding LiveWorkingVisibility}">
+       <Ellipse.Style><Style TargetType="Ellipse"><Style.Triggers>
+        <MultiDataTrigger>
+         <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+          <Condition Binding="{Binding MotionEnabled}" Value="True"/>
+         </MultiDataTrigger.Conditions>
+         <MultiDataTrigger.EnterActions><BeginStoryboard Name="Pulse"><Storyboard>
+          <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.2" Duration="0:0:0.7" AutoReverse="True" RepeatBehavior="Forever"/>
+         </Storyboard></BeginStoryboard></MultiDataTrigger.EnterActions>
+         <MultiDataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Pulse"/></MultiDataTrigger.ExitActions>
+        </MultiDataTrigger>
+       </Style.Triggers></Style></Ellipse.Style>
+      </Ellipse>
+      <TextBlock Text="{Binding LiveStage}" Visibility="{Binding LiveStageVisibility}" FontSize="11" Style="{StaticResource MutedText}" Margin="7,0,0,0"
+       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+     </DockPanel>
+     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,6">
+      <TextBlock x:Name="LiveTextBlock" Text="{Binding LiveText}" Opacity="{Binding LiveTextOpacity}" FontSize="13.5" LineHeight="20" LineStackingStrategy="BlockLineHeight"
+       TextWrapping="Wrap" AutomationProperties.Name="Translated text" AutomationProperties.LiveSetting="Polite"/>
+     </ScrollViewer>
+     <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Button x:Name="LiveLanguageButton" Click="LiveLanguage_Click" IsEnabled="{Binding CanChangeLiveTarget}" HorizontalAlignment="Left"
+       HorizontalContentAlignment="Stretch" Margin="0,0,8,0" MaxWidth="156" Padding="9,6"
+       ToolTip="Choose the language to translate into" AutomationProperties.Name="Choose translation language">
+       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="To" Foreground="{DynamicResource Muted}" Margin="0,0,5,0"/>
+        <TextBlock Grid.Column="1" Text="{Binding LiveTargetName}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="2" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="7,0,0,0"/>
+       </Grid>
+      </Button>
+      <Popup x:Name="LiveLanguagePopup" PlacementTarget="{Binding ElementName=LiveLanguageButton}" Placement="Bottom" VerticalOffset="6"
+       AllowsTransparency="True" StaysOpen="False" PopupAnimation="None" Opened="LiveLanguage_Opened" Closed="LiveLanguage_Closed">
+       <Border x:Name="LiveLanguageMenu" Width="280" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}"
+        BorderThickness="1" CornerRadius="8" Padding="8" PreviewKeyDown="LiveLanguage_KeyDown" MouseWheel="LiveLanguage_Wheel">
+        <Border.Resources>
+         <Style TargetType="ScrollBar">
+          <Setter Property="Width" Value="6"/>
+          <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+           <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical" Minimum="{TemplateBinding Minimum}"
+            Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
+            <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Focusable="False">
+             <RepeatButton.Template><ControlTemplate><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+            </RepeatButton></Track.DecreaseRepeatButton>
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate><Border Background="{DynamicResource Muted}" CornerRadius="3" Opacity="0.5"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Focusable="False">
+             <RepeatButton.Template><ControlTemplate><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+            </RepeatButton></Track.IncreaseRepeatButton>
+           </Track>
+          </ControlTemplate></Setter.Value></Setter>
+         </Style>
+        </Border.Resources>
+        <StackPanel>
+         <Grid Margin="0,0,0,6">
+          <TextBox x:Name="LiveLanguageSearch" TextChanged="LiveLanguageSearch_Changed" AutomationProperties.Name="Search languages"/>
+          <TextBlock Text="Search languages" Margin="11,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False">
+           <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=LiveLanguageSearch}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+           </Style></TextBlock.Style>
+          </TextBlock>
+         </Grid>
+         <ListBox x:Name="LiveLanguageList" MaxHeight="248" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch"
+          ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+          PreviewMouseLeftButtonUp="LiveLanguageList_Click" AutomationProperties.Name="Translation languages">
+          <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="9,6">
+           <TextBlock Text="{Binding Name}" FontSize="12"/>
+           <TextBlock Text="{Binding Native}" FontSize="11" Foreground="{DynamicResource Muted}">
+            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+             <DataTrigger Binding="{Binding Code}" Value="en"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers></Style></TextBlock.Style>
+           </TextBlock>
+          </StackPanel></DataTemplate></ListBox.ItemTemplate>
+         </ListBox>
+         <TextBlock x:Name="LiveLanguageEmpty" Text="No matching languages." Visibility="Collapsed" Margin="10,10" Foreground="{DynamicResource Muted}"/>
+        </StackPanel>
+       </Border>
+      </Popup>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding LiveActionsVisibility}">
+      <Button x:Name="LiveCopyButton" Content="Copy" Click="LiveCopy_Click" Margin="0,0,4,0" AutomationProperties.Name="Copy the translation"/>
+      <Button x:Name="LiveReplaceButton" Content="Replace" Click="LiveReplace_Click" Style="{StaticResource AccentButton}" ToolTip="Paste the translation over the text you selected"
+       AutomationProperties.Name="Replace the selected text with the translation"/>
+      </StackPanel>
+     </Grid>
+    </Grid>
+    <!-- Now playing: the cover is the hero; the current lyric follows in the accent. -->
+    <Grid Visibility="{Binding PreviewMediaVisibility}" VerticalAlignment="Center">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border CornerRadius="14" Background="{DynamicResource Glow}" Opacity="0.14" Grid.ColumnSpan="2">
+      <Border.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="Black" Offset="0.15"/><GradientStop Color="Transparent" Offset="1"/></LinearGradientBrush></Border.OpacityMask>
+     </Border>
+     <Border Width="84" Height="84" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource GlowStroke}" BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+      <Grid><TextBlock Text="♫" Foreground="{DynamicResource Accent}" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ArtworkFallback}"/>
+       <Border CornerRadius="13" AutomationProperties.Name="Album artwork">
+        <Border.Background><ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill"/></Border.Background>
+       </Border>
+      </Grid>
+     </Border>
+     <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+      <views:ScrollingText Text="{Binding MediaTitle}" IsScrollingEnabled="{Binding MotionEnabled}" FontSize="15" FontWeight="SemiBold" ToolTip="{Binding MediaTitle}"/>
+      <TextBlock Text="{Binding PreviewBody}" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+      <TextBlock Text="{Binding CurrentLyric}" Visibility="{Binding PreviewLyricVisibility}" Foreground="{DynamicResource Accent}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" AutomationProperties.Name="Current lyric"/>
+      <TextBlock Text="Open player  ›" Style="{StaticResource MutedText}" FontSize="11" Margin="0,6,0,0"/>
+     </StackPanel>
+    </Grid>
+    <views:IslandLandscape x:Name="HoverLake" Height="106" Visibility="{Binding LakePreviewVisibility}" ToolTip="Open Kora Island"/>
+    <StackPanel VerticalAlignment="Center" Visibility="{Binding GenericPreviewVisibility}">
+     <TextBlock Text="{Binding PreviewTitle}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding PreviewBody}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" Margin="0,4,0,7"/>
+     <TextBlock Text="Click to open" Style="{StaticResource MutedText}" FontSize="11"/>
+    </StackPanel>
+   </Grid>
+   <Grid Grid.Row="1" Visibility="{Binding ExpandedVisibility}">
+    <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="12,0,12,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
+     <ScrollViewer x:Name="ModuleScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" PreviewMouseWheel="ModuleScroll_Wheel" Margin="0,0,6,0">
+     <UniformGrid x:Name="ModuleTabs" Columns="{Binding ModuleTabColumns}" MinWidth="{Binding ModuleTabWidth}">
+      <UniformGrid.Resources><Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}"><Setter Property="Padding" Value="2,6"/></Style></UniformGrid.Resources>
+      <ToggleButton Visibility="{Binding MediaTabVisibility}" Tag="Media" IsChecked="{Binding MediaSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Music" AutomationProperties.Name="Music"><TextBlock Text="&#xE8D6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Visibility="{Binding ShelfTabVisibility}" Tag="Shelf" IsChecked="{Binding ShelfSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Files" AutomationProperties.Name="Files"><TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Visibility="{Binding ClipboardTabVisibility}" Tag="Clipboard" IsChecked="{Binding ClipboardSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Clipboard" AutomationProperties.Name="Clipboard"><TextBlock Text="&#xE77F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Tag="Notes" IsChecked="{Binding NotesSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Notes" AutomationProperties.Name="Notes"><TextBlock Text="&#xE70B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Visibility="{Binding DictationTabVisibility}" Tag="Dictation" IsChecked="{Binding DictationSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Voice" AutomationProperties.Name="Voice"><TextBlock Text="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Visibility="{Binding WeatherTabVisibility}" Tag="Weather" IsChecked="{Binding WeatherSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Weather" AutomationProperties.Name="Weather"><TextBlock Text="&#xE706;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Tag="Companions" Visibility="{Binding CompanionsTabVisibility}" IsChecked="{Binding CompanionsSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Companions" AutomationProperties.Name="Companions"><TextBlock Text="Pets" FontSize="11"/></ToggleButton>
+      <ToggleButton Tag="Timers" Visibility="{Binding TimersTabVisibility}" IsChecked="{Binding TimersSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Timers" AutomationProperties.Name="Timers"><TextBlock Text="&#xE823;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Tag="Drop" Visibility="{Binding DropTabVisibility}" IsChecked="{Binding DropSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Drop" AutomationProperties.Name="Drop"><TextBlock Text="&#xE898;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+      <ToggleButton Tag="Controls" Visibility="{Binding ControlsTabVisibility}" IsChecked="{Binding ControlsSelected, Mode=OneWay}" Click="Module_Click" ToolTip="Controls" AutomationProperties.Name="Controls"><TextBlock Text="&#xE9E9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></ToggleButton>
+     </UniformGrid>
+     </ScrollViewer>
+     <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="0" Click="Settings_Click" ToolTip="Settings" AutomationProperties.Name="Open settings"><TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/></Button>    </Grid>
+    <Grid Grid.Row="1" Margin="18,10,18,4">
+     <!-- Media: every control is driven by the selected Windows session's capabilities. -->
+     <Grid Visibility="{Binding MediaVisibility}" IsEnabled="{Binding MediaEnabled}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <ComboBox x:Name="SourceSelector" ItemsSource="{Binding MediaSources}" DisplayMemberPath="Label" SelectedValuePath="Id"
+       SelectedValue="{Binding SelectedMediaId, Mode=OneWay}" SelectionChanged="Source_SelectionChanged" AutomationProperties.Name="Choose media source">
+       <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Style.Triggers><Trigger Property="HasItems" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+       </Style></ComboBox.Style>
+      </ComboBox>
+      <Grid Grid.Row="1" Visibility="{Binding LakePlayerVisibility}" VerticalAlignment="Center" Margin="0,4,0,8">
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <views:IslandLandscape x:Name="PlayerLake" Height="117"/>
+       <StackPanel Grid.Row="1" Margin="0,14,0,13">
+        <TextBlock Text="Nothing playing" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding MediaStatus}" Style="{StaticResource MutedText}" Margin="0,4,0,0" FontSize="12"
+          TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+       </StackPanel>
+       <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Center">
+        <Button Tag="Timers" Click="Module_Click" Visibility="{Binding TimersTabVisibility}" Style="{StaticResource AccentButton}"
+          Padding="16,6" Margin="0,0,8,0" ToolTip="Open focus sessions and timers" AutomationProperties.Name="Open focus timer">
+         <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource Glyphs}" Text="&#xE823;" VerticalAlignment="Center" Margin="0,0,7,0"/>
+          <TextBlock Text="Focus timer"/></StackPanel>
+        </Button>
+        <Button Tag="Notes" Click="Module_Click" Padding="16,6" AutomationProperties.Name="Open quick notes">
+         <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource Glyphs}" Text="&#xE70B;" VerticalAlignment="Center" Margin="0,0,7,0"/>
+          <TextBlock Text="Quick notes"/></StackPanel>
+        </Button>
+       </StackPanel>
+      </Grid>
+      <StackPanel Grid.Row="1" Visibility="{Binding EmptyPlayerVisibility}" VerticalAlignment="Center" Margin="18,0,18,18">
+       <Grid Width="84" Height="84" Margin="0,0,0,15">
+        <Ellipse Fill="{DynamicResource Surface}" Stroke="{DynamicResource Stroke}"/>
+        <Ellipse Margin="6" Stroke="{DynamicResource Stroke}"/>
+        <Ellipse Margin="12" Stroke="{DynamicResource Stroke}"/>
+        <Ellipse Margin="18" Fill="{DynamicResource Accent}"/>
+        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource Glyphs}" Foreground="{DynamicResource OnAccent}" FontSize="21"
+         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Grid>
+       <TextBlock Text="Nothing playing" FontSize="18" FontWeight="SemiBold" TextAlignment="Center"/>
+       <TextBlock Text="{Binding MediaStatus}" Style="{StaticResource MutedText}" Margin="0,6,0,0" FontSize="13"
+        TextAlignment="Center" MaxWidth="256" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+      <Grid Grid.Row="1" Visibility="{Binding PlayerVisibility}">
+       <Grid.RowDefinitions><RowDefinition Height="110"/><RowDefinition Height="43"/><RowDefinition Height="58"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+       <Grid Margin="0,10,0,5">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="94"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource Surface}" Grid.ColumnSpan="2" CornerRadius="16"/>
+        <Border x:Name="AlbumLake" Grid.ColumnSpan="2" CornerRadius="16" Opacity="0.22" IsHitTestVisible="False">
+         <Border.OpacityMask>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+           <GradientStop Color="Transparent" Offset="0.43"/><GradientStop Color="Black" Offset="1"/>
+          </LinearGradientBrush>
+         </Border.OpacityMask>
+        </Border>
+        <Border Grid.ColumnSpan="2" CornerRadius="16" Background="{DynamicResource Glow}" Opacity="0.23" IsHitTestVisible="False">
+         <Border.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.5"><GradientStop Color="Black" Offset="0.02"/><GradientStop Color="Transparent" Offset="0.83"/></LinearGradientBrush></Border.OpacityMask>
+        </Border>
+        <Border Background="{DynamicResource Surface}" CornerRadius="12" Margin="7,7,6,7">
+         <Grid>
+          <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource Glyphs}" Foreground="{DynamicResource Accent}" FontSize="32"
+           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ArtworkFallback}"/>
+          <Border CornerRadius="11" AutomationProperties.Name="Album artwork">
+           <Border.Background><ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill"/></Border.Background>
+          </Border>
+         </Grid>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="9,0,14,0" VerticalAlignment="Center">
+         <DockPanel Margin="0,0,0,4">
+          <views:OutputHistory x:Name="PlayerMeter" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" Width="74" Height="16"
+            Visibility="Collapsed" Focusable="False" AutomationProperties.Name="Recent output levels" ToolTip="Windows audio output"/>
+          <TextBlock Text="{Binding PlaybackLabel}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Accent}" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
+         </DockPanel>
+         <views:ScrollingText Text="{Binding MediaTitle}" IsScrollingEnabled="{Binding MotionEnabled}" FontSize="19" FontWeight="SemiBold" ToolTip="{Binding MediaTitle}"/>
+         <TextBlock Text="{Binding MediaArtist}" Style="{StaticResource MutedText}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" ToolTip="{Binding MediaArtist}"/>
+        </StackPanel>
+       </Grid>
+       <Grid Grid.Row="1"><Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition Height="19"/></Grid.RowDefinitions>
+        <Slider x:Name="SeekSlider" Height="24" Margin="-5,0" Minimum="{Binding MediaMinimum}" Maximum="{Binding MediaMaximum}" Value="{Binding MediaPosition, Mode=OneWay}"
+         IsEnabled="{Binding CanSeek}" PreviewMouseLeftButtonDown="Seek_Down" PreviewMouseLeftButtonUp="Seek_Up" PreviewKeyUp="Seek_KeyUp"
+         AutomationProperties.Name="Playback position" ToolTip="Seek if the player supports it"/>
+        <TextBlock Grid.Row="1" Text="{Binding MediaElapsed}" Style="{StaticResource MutedText}" FontSize="11" Typography.NumeralAlignment="Tabular"/>
+        <TextBlock Grid.Row="1" Text="{Binding MediaDuration}" Style="{StaticResource MutedText}" FontSize="11" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+       </Grid>
+       <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Button Style="{StaticResource Transport}" Content="&#xE892;" Click="Previous_Click" IsEnabled="{Binding CanPrevious}" ToolTip="Previous track" AutomationProperties.Name="Previous track"/>
+        <Button Style="{StaticResource Transport}" Background="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}" Content="{Binding PlaySymbol}" Margin="20,0"
+         Width="54" Height="54" FontSize="22" Click="Play_Click" IsEnabled="{Binding CanToggle}" ToolTip="{Binding PlayLabel}" AutomationProperties.Name="{Binding PlayLabel}"/>
+        <Button Style="{StaticResource Transport}" Content="&#xE893;" Click="Next_Click" IsEnabled="{Binding CanNext}" ToolTip="Next track" AutomationProperties.Name="Next track"/>
+       </StackPanel>
+       <TextBlock Grid.Row="3" Text="{Binding MediaSourceLabel}" Visibility="{Binding MediaStatusVisibility}" Style="{StaticResource MutedText}" HorizontalAlignment="Center"
+        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       <StackPanel Grid.Row="3" VerticalAlignment="Center" Visibility="{Binding LyricsVisibility}" AutomationProperties.Name="Lyrics">
+        <TextBlock Text="{Binding CurrentLyric}" Foreground="{DynamicResource Accent}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding NextLyric}" Style="{StaticResource MutedText}" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+       </StackPanel>
+      </Grid>
+     </Grid>
+     <!-- Shelf -->
+     <Grid Visibility="{Binding ShelfVisibility}" IsEnabled="{Binding ShelfEnabled}">
+      <Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition Height="*"/><RowDefinition Height="38"/></Grid.RowDefinitions>
+      <TextBlock Text="FILE SHELF" Style="{StaticResource SectionLabel}"/>
+      <TextBlock Text="{Binding ShelfCount}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" FontSize="10"/>
+      <StackPanel Grid.Row="1" VerticalAlignment="Center" Visibility="{Binding EmptyShelfVisibility}" IsHitTestVisible="False" Margin="24">
+       <TextBlock Text="↓" FontSize="38" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+       <TextBlock Text="Drop it here. Pick it up later." FontSize="17" FontWeight="SemiBold" TextAlignment="Center" Margin="0,8,0,8"/>
+       <TextBlock Text="Collect file references, then drag them into another app. Your originals stay exactly where they are." Style="{StaticResource MutedText}" TextAlignment="Center" TextWrapping="Wrap"/>
+      </StackPanel>
+      <ListBox x:Name="ShelfList" Grid.Row="1" ItemsSource="{Binding ShelfItems}" SelectionMode="Extended"
+       PreviewMouseLeftButtonDown="Shelf_Down" PreviewMouseMove="Shelf_Move" AutomationProperties.Name="Files on the shelf">
+       <ListBox.ItemTemplate><DataTemplate>
+        <Grid Margin="10,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="28"/><ColumnDefinition Width="28"/><ColumnDefinition Width="28"/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
+         <DockPanel VerticalAlignment="Center" Margin="0,0,8,0">
+          <Image Width="32" Height="32" Margin="0,0,10,0" Stretch="Uniform" Source="{Binding Path, Converter={StaticResource Thumbnail}}"/>
+          <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+          <TextBlock Text="{Binding Kind}" Style="{StaticResource MutedText}" FontSize="10" Margin="0,3,0,0"/>
+          </StackPanel>
+         </DockPanel>
+         <Button Grid.Column="1" Content="↗" Tag="{Binding}" Padding="0" Style="{StaticResource QuietButton}" Click="ShelfOpen_Click" ToolTip="Show in Explorer" AutomationProperties.Name="Show file in Explorer"/>
+         <Button Grid.Column="2" Content="⧉" Tag="{Binding}" Padding="0" Style="{StaticResource QuietButton}" Click="ShelfCopy_Click" ToolTip="Copy path" AutomationProperties.Name="Copy file path"/>
+         <Button Grid.Column="3" Content="↑" Tag="{Binding}" Padding="0" Style="{StaticResource QuietButton}" Click="ShelfSend_Click" ToolTip="Send" AutomationProperties.Name="Send file"/>
+         <Button Grid.Column="4" Content="×" Tag="{Binding}" Padding="0" Style="{StaticResource QuietButton}" Click="ShelfRemove_Click" ToolTip="Remove reference, not the original file" AutomationProperties.Name="Remove from shelf"/>
+        </Grid>
+       </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+       <Button Content="Refresh" Click="ShelfRefresh_Click" Style="{StaticResource QuietButton}"/>
+       <Button Content="Copy paths" Click="ShelfCopyAll_Click" IsEnabled="{Binding HasShelfItems}" Style="{StaticResource QuietButton}"/>
+       <Button Content="Clear shelf" Click="ShelfClear_Click" IsEnabled="{Binding HasShelfItems}" Style="{StaticResource QuietButton}"/>
+      </StackPanel>
+     </Grid>
+     <ContentControl x:Name="ClipboardHost" Visibility="{Binding ClipboardVisibility}"/>
+     <ContentControl x:Name="TimersHost" Visibility="{Binding TimersVisibility}"/>
+     <ContentControl x:Name="DropHost" Visibility="{Binding DropVisibility}"/>
+     <ContentControl x:Name="ControlsHost" Visibility="{Binding ControlsVisibility}"/>
+     <!-- Voice: dictate, history and meetings (VoicePanel). Kora Voice does the work; the island is its UI. -->
+     <views:VoicePanel x:Name="VoiceView" Visibility="{Binding DictationVisibility}" IsEnabled="{Binding DictationEnabled}"/>
+     <!-- Weather: now, hourly and the week (WeatherPanel). -->
+     <views:WeatherPanel x:Name="WeatherView" Visibility="{Binding WeatherPanelVisibility}"/>
+     <views:CompanionsPanel x:Name="CompanionsView" Visibility="{Binding CompanionsVisibility}"/>
+     <!-- Notes: saved locally as you type. -->
+     <Grid Visibility="{Binding NotesVisibility}">
+      <Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock Text="QUICK NOTES" Style="{StaticResource SectionLabel}"/>
+      <TextBlock x:Name="NotesStatus" Text="Saved on this PC" Style="{StaticResource MutedText}" HorizontalAlignment="Right" FontSize="11"/>
+      <Grid Grid.Row="1" Margin="0,0,0,12">
+       <TextBox x:Name="NotesBox" AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap" MaxLength="20000"
+        VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Padding="13,11" FontSize="14" AutomationProperties.Name="Quick notes"/>
+       <TextBlock Text="Write a note…" Foreground="{DynamicResource Muted}" FontSize="14" Margin="14,12" IsHitTestVisible="False">
+        <TextBlock.Style><Style TargetType="TextBlock">
+         <Setter Property="Visibility" Value="Collapsed"/>
+         <Style.Triggers><MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+           <Condition Binding="{Binding Text, ElementName=NotesBox}" Value=""/>
+           <Condition Binding="{Binding IsReadOnly, ElementName=NotesBox}" Value="False"/>
+          </MultiDataTrigger.Conditions>
+          <Setter Property="Visibility" Value="Visible"/>
+         </MultiDataTrigger></Style.Triggers>
+        </Style></TextBlock.Style>
+       </TextBlock>
+      </Grid>
+     </Grid>
+    </Grid>
+    <!-- Only shows when there is something to say: an error or the battery. -->
+    <Border Grid.Row="2" Height="32" Visibility="{Binding FooterVisibility}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="16,0">
+     <TextBlock Text="{Binding Footer}" Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Footer}"/>
+    </Border>
+   </Grid>
+   </Grid>
+   <!-- A picture of what was showing before the island changed shape, fading out as the new content fades in (IslandWindow.HoldOutgoing). -->
+   <Image x:Name="Outgoing" HorizontalAlignment="Center" VerticalAlignment="Top" Stretch="None" IsHitTestVisible="False" Visibility="Collapsed"/>
+  </Grid>
+ </Border>
+ <!-- Outline lighting (Settings > Glow effect), drawn over the normal rim. -->
+ <Border x:Name="EffectRim" BorderThickness="1.5" CornerRadius="20" IsHitTestVisible="False" Visibility="Collapsed"/>
+ </Grid>
+ <!-- The equalizer (EqualizerStrip): the PC's sound hanging from the bottom edge of the resting bar or the notch, as wide as the island. -->
+ <Grid Grid.Row="1" Width="{Binding Width, ElementName=IslandFrame}" HorizontalAlignment="Center" IsHitTestVisible="False">
+  <UniformGrid x:Name="EqualizerBars" Rows="1" VerticalAlignment="Top" Visibility="Collapsed" AutomationProperties.Name="Equalizer"/>
+ </Grid>
+ <views:TimerCountdown x:Name="Countdown" Grid.Row="2" Click="Countdown_Click" HorizontalAlignment="Center"/>
+ </Grid>
+</Window>

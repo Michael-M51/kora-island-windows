@@ -1,0 +1,33 @@
+/src/**/bin/
+/src/**/obj/
+/tests/**/bin/
+/tests/**/obj/
+.vs/
+artifacts/
+.audit/
+.aura/
+.claude/
+.env
+.env.*
+!.env.example
+*.user
+*.pfx
+*.cer
+*.log
+*.tmp
+__pycache__/
+
+# Local handoffs, review notes and generated previews
+/share/
+/share.zip
+/art-review/
+/MOUSE_LOCK_FIX_PROMPT.md
+/docs/*_VERIFICATION.md
+/docs/superpowers/
+
+# Cargo registry metadata in vendored sources
+.cargo-ok
+.cargo_vcs_info.json
+
+# Kora Voice engine staged for the publish (large binaries)
+vendor/voice/

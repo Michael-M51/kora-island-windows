@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kora Drop</title><link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main>
+    <header><div class="mark">K</div><div><h1>Kora Drop</h1><p id="subtitle">Connecting to your PC…</p></div></header>
+    <p id="status" class="status" role="status">Loading…</p>
+    <section><h2>Send to PC</h2><label class="picker">Choose photos or files<input id="files" type="file" multiple></label><div id="uploads"></div>
+      <label for="text">Text or link</label><textarea id="text" rows="3" maxlength="100000" placeholder="Type or paste a note or link"></textarea><button id="sendText">Send text</button>
+    </section>
+    <section><h2>From PC</h2><div id="offers" class="list"><p class="muted">Checking for items…</p></div></section>
+    <footer>Keep Kora open on your PC. Transfers on regular Wi-Fi are not encrypted.<br><button id="forget">Disconnect this phone</button></footer>
+  </main><script src="/app.js" defer></script>
+</body>
+</html>
