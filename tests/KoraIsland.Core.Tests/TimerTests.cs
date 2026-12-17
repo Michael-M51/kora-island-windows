@@ -63,6 +63,18 @@ static class TimerTests
             True(board.Start(TimeSpan.FromMinutes(1), "d") is null); Equal(b.Id, board.Nearest!.Id); Equal(Origin + TimeSpan.FromMinutes(2), board.NextDeadline);
             board.Pause(b.Id); Equal(c.Id, board.Nearest!.Id); board.Remove(b.Id); board.Remove(c.Id); board.Pause(a.Id); True(board.Nearest is null); True(board.NextDeadline is null);
         });
+        test("countdown follows the next deadline, falls back to paused and clears on completion", () =>
+        {
+            var clock = new Clock(Origin); var board = new TimerBoard(clock);
+            var focus = board.Start(TimeSpan.FromMinutes(25), "Focus", FocusPhase.Work)!;
+            var tea = board.Start(TimeSpan.FromMinutes(2), "Tea")!;
+            Equal(tea.Id, board.Countdown!.Id);
+            board.Pause(tea.Id); Equal(focus.Id, board.Countdown!.Id);
+            clock.Now += TimeSpan.FromMinutes(25); board.Advance();
+            Equal(tea.Id, board.Countdown!.Id); True(board.NextDeadline is null);
+            board.Resume(tea.Id); clock.Now += TimeSpan.FromMinutes(2); board.Advance();
+            True(board.Countdown is null);
+        });
         test("labels are trimmed and bounded", () =>
         {
             var board = new TimerBoard(new Clock(Origin)); Equal(new string('x', TimerBoard.MaxLabel), board.Start(TimeSpan.FromMinutes(1), new string('x', 80) + "  ")!.Label);

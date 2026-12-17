@@ -119,6 +119,13 @@ internal static class Program
         app.State.Preview = true;
         Check(app.TimerPulseRequired, "The timer preview refreshes while a countdown is running");
         app.State.Preview = false;
+        app.State.StayDown = false;
+        Check(app.State.Mode == IslandMode.Peek && app.ShowCountdown, "The countdown stays visible below the resting notch");
+        app.State.Suppressed = true;
+        Check(!app.ShowCountdown, "Fullscreen suppression keeps the notch clear");
+        app.State.Suppressed = false;
+        app.State.StayDown = true;
+        TestCountdown(entry);
         var panel = new TimersPanel(app);
         panel.Rows.Single().Update(entry, entry.CreatedUtc.AddHours(6));
         foreach (int width in new[] { 342, 378, 482 })
@@ -129,6 +136,24 @@ internal static class Program
             Check(progress.Value == 0.5 && progress.ActualHeight >= 3 && !(VisualTreeHelper.GetClip(progress)?.Bounds.Height < 3)
                 && time.ActualWidth >= 48, $"At {width} DIPs the real template shows progress and time beside a long name");
         }
+    }
+
+    private static void TestCountdown(TimerEntry entry)
+    {
+        using var source = new HwndSource(new HwndSourceParameters("Countdown test") { WindowStyle = 0, Width = 104, Height = 32 });
+        var badge = new TimerCountdown();
+        source.RootVisual = badge;
+        string Digits() => string.Concat(badge.Digits.Children.Cast<IslandClock.Drum>().Select(d => d.Text));
+        var paused = entry with { State = TimerState.Paused, DeadlineUtc = null, Remaining = TimeSpan.FromHours(12) };
+        badge.Configure(paused, false);
+        Layout(badge, 104, 32);
+        Check(Digits() == "12:00:00" && badge.PauseMark.IsVisible && badge.Digits.TranslatePoint(
+            new Point(badge.Digits.ActualWidth, 0), badge).X <= 104, "Paused hours fit under the narrowest notch");
+        badge.Configure(entry with { DeadlineUtc = DateTimeOffset.UtcNow.AddSeconds(42) }, false);
+        Check(Digits() == "00:42" && !badge.PauseMark.IsVisible && !badge.Ring.HasAnimatedProperties
+            && AutomationProperties.GetName(badge).Contains("00:42"), "Reduced motion resumes with accessible, stationary digits");
+        badge.Configure(null, false);
+        Check(!badge.IsVisible, "Removing the timer hides the countdown");
     }
 
     private static void TestLandscape(AppController app)

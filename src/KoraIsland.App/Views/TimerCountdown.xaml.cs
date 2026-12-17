@@ -71,7 +71,8 @@ internal partial class TimerCountdown : Button
 
         if (!IsVisible || timer.State != TimerState.Running || left <= TimeSpan.Zero) return;
         // Align each tick to this deadline, independent of the island's slower idle refresh.
-        _tick.Interval = TimeSpan.FromMilliseconds((left.TotalMilliseconds - 1) % 1000 + 6);
+        long untilChange = (left.Ticks - 1) % TimeSpan.TicksPerSecond + 1;
+        _tick.Interval = TimeSpan.FromTicks(untilChange) + TimeSpan.FromMilliseconds(5);
         _tick.Start();
     }
 }
