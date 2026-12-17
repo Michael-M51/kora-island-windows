@@ -65,6 +65,7 @@ public partial class IslandWindow : Window
         _equalizer = new EqualizerStrip(EqualizerBars, () => _app.Audio.Current.Muted,
             () => _app.Settings.MediaEnabled && _app.Media.Current.Available ? _app.Media.Current.Artwork : null, Dispatcher);
         _app.Displays.ForegroundChanged += _glass.Nudge;
+        _app.Displays.ForegroundChanged += RaiseCountdown;
         _hover = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(app.Settings.HoverDelayMs) };
         _hover.Tick += (_, _) => { _hover.Stop(); if (IsMouseOver && !Countdown.IsMouseOver) _app.SetPreview(true); };
         _leave = new DispatcherTimer(DispatcherPriority.Background, Dispatcher);
@@ -163,7 +164,21 @@ public partial class IslandWindow : Window
     {
         if (_closed) return;
         if (!_app.ViewModel.LiveCard) LiveLanguagePopup.IsOpen = false;
-        if (_app.State.Mode == IslandMode.Hidden) { _gpuTimer.Stop(); _sampledGpu = false; _hover.Stop(); _leave.Stop(); _rim.Show("None", false); _glass.Show(false, animate: false); _equalizer.Show(false, false, _app.Settings); FinishMorph(); ReleaseOutgoing(); PauseAccent(true); Hide(); return; }
+        bool hidden = _app.State.Mode == IslandMode.Hidden;
+        IslandFrame.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+        if (hidden)
+        {
+            _gpuTimer.Stop(); _sampledGpu = false; _hover.Stop(); _leave.Stop();
+            _rim.Show("None", false); _glass.Show(false, animate: false);
+            _equalizer.Show(false, false, _app.Settings);
+            FinishMorph(); ReleaseOutgoing(); PauseAccent(true);
+            if (!_app.ShowCountdown) { Hide(); return; }
+            // Keep only the running countdown in the topmost window.
+            Width = PeekWidth; Height = BelowIsland;
+            if (!IsVisible && _ready) Show();
+            Place(); UpdateRegion();
+            return;
+        }
         if (!IsVisible && _ready) Show();
         bool expanded = _app.State.Mode == IslandMode.Expanded;
         bool preview = _app.State.Mode == IslandMode.Preview;
@@ -352,6 +367,12 @@ public partial class IslandWindow : Window
         if (Math.Abs(IslandSurface.CornerRadius.TopLeft - radius) > 0.01) IslandSurface.CornerRadius = EffectRim.CornerRadius = new CornerRadius(radius);
     }
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e) { Place(); UpdateRegion(); _glass.Refresh(); }
+    private void RaiseCountdown()
+    {
+        // A new fullscreen window can move ahead of another topmost window.
+        if (IsVisible && _app.CountdownTimer?.State == TimerState.Running && Native.GetForegroundWindow() != _hwnd)
+            Place();
+    }
     private void Place()
     {
         if (_hwnd == IntPtr.Zero || _placing || _closed) return;
@@ -692,5 +713,6 @@ public partial class IslandWindow : Window
         _closed = true; _gpuTimer.Stop(); if (!_samplingGpu) _gpuMemory.Dispose(); _hover.Stop(); _leave.Stop(); _meter.Stop(); _notesSave.Stop(); _rim.Show("None", false); _equalizer.Dispose(); _app.Displays.ForegroundChanged -= _glass.Nudge; _glass.Dispose(); _hotkey?.Dispose(); _source?.RemoveHook(WndProc);
         if (_hwnd != IntPtr.Zero) Native.RemoveClipboardFormatListener(_hwnd);
         _app.LayoutRequested -= RenderMode;
+        _app.Displays.ForegroundChanged -= RaiseCountdown;
     }
 }

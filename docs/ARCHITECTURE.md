@@ -63,7 +63,7 @@ Add another adapter only after identifying its actual capability and permission 
 
 ## Timers, clipboard and controls
 
-`TimerBoard` owns UTC deadlines and focus phases against an injectable `TimeProvider`. One dispatcher timer targets the next deadline. The existing display pulse updates visible countdown text once per second. Completion uses alert priority 85 and a tray notification when fullscreen suppression hides the island. Timer snapshots are saved serially in `timers.json` and drained before exit. A manual Windows clock change shifts running timers.
+`TimerBoard` owns UTC deadlines and focus phases against an injectable `TimeProvider`. One dispatcher timer targets the next deadline. The preview and expanded Timers panel use the display pulse. The compact countdown schedules its own updates at the next change of second. It stays visible while a timer runs even when the island frame is hidden. Completion uses alert priority 85 and a tray notification when fullscreen suppression hides the island. Timer snapshots are saved serially in `timers.json` and drained before exit. A manual Windows clock change shifts running timers.
 
 `ClipStore` separates recent entries from pins and bounds count and bytes. `ClipboardReader` keeps the Kora Voice owner guard and privacy markers before reading text, PNG/DIB or file lists. Image conversion runs on a worker and stale captures are discarded. `ClipboardHistory` still serves dictation transcripts. Clipboard replay sets a private marker, restores the previous foreground window and checks focus, modifier keys and elevation before injecting paste. Failed paste leaves a copy ready for manual paste. `ClipPinsStore` uses Windows account DPAPI encryption for optional pins, with serialized save/delete operations.
 

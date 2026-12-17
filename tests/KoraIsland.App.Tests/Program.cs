@@ -114,7 +114,7 @@ internal static class Program
         Check(app.State.Mode == IslandMode.Activity && app.State.NotchMode && app.ShowCountdown && !app.TimerPulseRequired,
             "Stay Down shows the independently ticking countdown without refreshing the entire island");
         app.State.Minimized = true;
-        Check(!app.ShowCountdown && !app.TimerPulseRequired, "A minimized notch hides the countdown");
+        Check(app.ShowCountdown && !app.TimerPulseRequired, "A running countdown remains visible when minimized");
         app.State.Minimized = false;
         app.State.Preview = true;
         Check(app.TimerPulseRequired, "The timer preview refreshes while a countdown is running");
@@ -122,8 +122,17 @@ internal static class Program
         app.State.StayDown = false;
         Check(app.State.Mode == IslandMode.Peek && app.ShowCountdown, "The countdown stays visible below the resting notch");
         app.State.Suppressed = true;
-        Check(!app.ShowCountdown, "Fullscreen suppression keeps the notch clear");
+        Check(app.ShowCountdown, "A running countdown stays visible with fullscreen peek");
+        app.State.PeekEnabled = false;
+        Check(app.State.Mode == IslandMode.Hidden && app.ShowCountdown, "A running countdown survives fullscreen without peek");
+        app.Timers.Pause(entry.Id);
+        Check(!app.ShowCountdown, "Pausing restores fullscreen suppression");
+        app.Timers.Resume(entry.Id);
+        app.State.PeekEnabled = true;
         app.State.Suppressed = false;
+        app.State.ManuallyHidden = true;
+        Check(app.ShowCountdown, "Hiding the island leaves only the running countdown");
+        app.State.ManuallyHidden = false;
         app.State.StayDown = true;
         TestCountdown(entry);
         var panel = new TimersPanel(app);

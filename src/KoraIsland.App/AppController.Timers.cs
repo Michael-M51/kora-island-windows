@@ -21,9 +21,8 @@ internal sealed partial class AppController
     public FocusCycle Focus => _timerService?.Focus ?? new(25, 5, 15, 4);
     public TimerEntry? ActiveFocus => Timers.Items.FirstOrDefault(t => t.Phase != FocusPhase.None && t.State != TimerState.Done);
     public TimerEntry? CountdownTimer => Settings.TimersEnabled ? Timers.Countdown : null;
-    public bool ShowCountdown => State.Mode != IslandMode.Hidden
-        && !(State.Mode == IslandMode.Peek && (State.Suppressed || State.Minimized))
-        && CountdownTimer is not null;
+    public bool ShowCountdown => CountdownTimer is { } timer && (timer.State == TimerState.Running
+        || State.Mode != IslandMode.Hidden && !(State.Mode == IslandMode.Peek && (State.Suppressed || State.Minimized)));
     public string TimerTitle => CountdownTimer is { } nearest
         ? (nearest.Phase == FocusPhase.Work ? "Focus" : string.IsNullOrWhiteSpace(nearest.Label) ? "Timer" : nearest.Label)
         : "";

@@ -55,7 +55,7 @@ Start a 25-minute session in **Timers** and take a break when the boat reaches s
   <img src="docs/countdown.png" width="224" alt="Compact island with a progress ring and 08:15 countdown below it">
 </p>
 
-The countdown below the island follows the timer that finishes first. Click it to reopen **Timers**. If you pause every timer, the badge shows a paused countdown.
+The countdown follows the timer that finishes first. Hide the island and a running countdown stays on screen by itself. Click it to reopen **Timers**.
 
 In **Weather**, scroll sideways through the next 24 hours or down through the week. The first of your saved places supplies the temperature beside the clock.
 
