@@ -12,7 +12,12 @@ $deps = Get-Content -LiteralPath $depsPath -Raw | ConvertFrom-Json
 $libraries = @($deps.libraries.PSObject.Properties | ForEach-Object { $_.Name })
 
 # Review reports contain local paths and test details; keep them in the source checkout.
-$publicDocs = @('ARCHITECTURE.md', 'GUIDE.md', 'MANUAL_TESTS.md', 'PACKAGING.md', 'REFERENCES.md', 'focus-day.png', 'focus-night.png')
+$publicDocs = @(
+    'ARCHITECTURE.md', 'GUIDE.md', 'MANUAL_TESTS.md', 'PACKAGING.md', 'REFERENCES.md',
+    'focus-day.png', 'focus-night.png', 'compact.png', 'hover.png', 'music.png',
+    'timers.png', 'weather.png', 'clipboard.png', 'notes.png', 'translation.png',
+    'controls.png', 'companions.png'
+)
 $copies = @()
 foreach ($file in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {
     $copies += @{ Source = Join-Path $root $file; Destination = Join-Path $publishRoot $file }

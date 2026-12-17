@@ -14,7 +14,7 @@
 
 Hover over the island to see what's playing or how long you have left on a timer. Click to open a panel, then press **Esc** to tuck it away. During a focus session, a little sailboat crosses the lake as the minutes pass.
 
-**Windows 11 x64 · Experimental · Unsigned**
+**Windows 11 x64 · Experimental · Unsigned** &nbsp; [Take the visual tour](#visual-tour) · [Build from source](#build-from-source)
 
 ## Try it
 
@@ -26,17 +26,69 @@ Press **Ctrl+Alt+I** to show or hide the island. Right-click its tray icon for *
 
 The portable CI build leaves out Kora Voice. Translation is a separate download available in Settings.
 
-## What you can do
+## Visual tour
 
-| Panel | Try this |
-| --- | --- |
-| Music and controls | Change tracks, scroll over the island to adjust volume, or switch audio outputs. |
-| Timers | Run up to three countdowns. Type `1h30m` or `4:30`, or start a focus session with breaks. |
-| Files and notes | Drop a folder onto the shelf, drag it back out later, or jot down a note. Removing a shelf item leaves the original alone. |
-| Clipboard and translation | Search clips and pin favorites. Enable translation, select text and press **Ctrl+Alt+T** to translate into one of 20 languages. |
-| Drop | Pair a phone by QR code or transfer files with LocalSend on a trusted network. |
-| Voice | With the optional engine installed, dictate into another app or record a meeting with a local transcript. |
-| Weather and pets | Check the next 24 hours, switch between daylight and moonlight, or adopt a pixel cat, dog, turtle or fish. |
+These examples use Kora's Windows interface with sample music, clips, devices and forecasts.
+
+### From a song title to the full player
+
+<table>
+  <tr>
+    <td width="50%" valign="middle">
+      <p><strong>At rest</strong> the island shows the track title. Scroll over it to adjust the volume.</p>
+      <p align="center"><img src="docs/compact.png" width="62%" alt="Compact island showing Moonwake and a small album cover"></p>
+      <p><strong>Hover</strong> to see the artist, cover art and current lyric without leaving your work.</p>
+      <img src="docs/hover.png" width="100%" alt="Music preview with the current lyric highlighted in mint">
+    </td>
+    <td width="50%" valign="middle">
+      <p><strong>Click</strong> to switch players, skip tracks or jump to a different part of the song.</p>
+      <img src="docs/music.png" width="100%" alt="Expanded player with a timeline, playback controls and synced lyrics">
+    </td>
+  </tr>
+</table>
+
+### Start a focus session or check the forecast
+
+Start a 25-minute session in **Timers** and take a break when the boat reaches shore. For a quick countdown, type `1h30m` or `4:30`. You can run up to three timers at once.
+
+In **Weather**, scroll sideways through the next 24 hours or down through the week. The first of your saved places supplies the temperature beside the clock.
+
+<p align="center">
+  <img src="docs/timers.png" width="48%" alt="Moonlight focus session with 8 minutes left, pause and restart controls, and a five-minute break next">
+  <img src="docs/weather.png" width="48%" alt="Daylight weather panel showing Kyoto's hourly temperatures, rain chances and seven-day forecast">
+</p>
+
+### Save a clip or jot down a note
+
+Pin a room number in **Clipboard** so you can paste it again after copying something else. Use **Notes** for a longer list. Kora saves it on this PC as you type.
+
+<p align="center">
+  <img src="docs/clipboard.png" width="48%" alt="Clipboard search with a pinned study room and a recently copied reading assignment">
+  <img src="docs/notes.png" width="48%" alt="Quick Notes in the Paper theme with a packing list and weekend errands">
+</p>
+
+### Translate a selection
+
+Enable **Translation** in **Settings → Modules** and download the model. Select text in another app, press **Ctrl+Alt+T** and choose one of 20 target languages. **Copy** keeps the original in place. **Replace** puts the translation back into the app.
+
+<p align="center">
+  <img src="docs/translation.png" width="360" alt="Spanish to English translation card showing “See you by the lake after class.” with Copy and Replace buttons">
+</p>
+
+### Adjust your audio or visit a pet
+
+Use **Controls** to switch headphones, mute the microphone or lower the volume of just one app. Enable **Companions** under **Settings → Modules** to open **Pets**, adopt a cat, dog, turtle or fish, and decorate its home.
+
+<p align="center">
+  <img src="docs/controls.png" width="48%" alt="Sound controls for headphones, a desk microphone and the Music app">
+  <img src="docs/companions.png" width="48%" alt="Mochi the cat and a dog in the Cozy nook with pet care and play controls">
+</p>
+
+### Files, transfers and voice
+
+- **Files** keeps references to files and folders you drag onto the island. Removing a shelf item leaves the original alone.
+- **Drop** pairs a phone by QR code or transfers files with LocalSend on a trusted network.
+- **Voice** lets you dictate into another app or record a meeting with a local transcript when the optional engine is installed.
 
 See the [user guide](docs/GUIDE.md) for shortcuts, optional features, storage locations and removal instructions.
 
