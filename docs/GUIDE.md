@@ -2,6 +2,8 @@
 
 ## The island and the tray
 
+Hold the left mouse button on a module icon, slide to another icon and release to open it. Release outside the row to cancel. Drag the hourly forecast sideways, or drag vertically through Weather, Clipboard, Drop and Controls. A quick flick keeps moving briefly. Click to stop it or turn on reduced motion for direct dragging without momentum.
+
 Hover over the top edge of the screen to bring down the island. Click to see the tabs for enabled modules. Press **Esc** to collapse it. The default delay after your pointer leaves an open island is five seconds. Set the delay to zero in **Settings → Behavior** to keep it open.
 
 Use **Ctrl+Alt+I** to hide or show the island. In Settings you can record shortcuts for opening panels, changing brightness, muting the microphone and controlling playback. The tray menu lets you hide the island for 15 minutes, pause alerts, open settings, restart or exit. Closing the window hides it. Use **Exit** to quit.

@@ -43,11 +43,15 @@ Turn artwork on to choose **Daylight**, **Moonlight** or **Follow local time**. 
 
 ## Try it
 
+[Download the Windows installer with Kora Voice](https://github.com/Michael-M51/kora-island-windows/releases/latest). Run the setup file to install or update Kora Island.
+
+For a portable build without Voice, follow these steps.
+
 1. Open [Windows builds](https://github.com/Michael-M51/kora-island-windows/actions/workflows/windows-build.yml) while signed in to GitHub. Choose a successful run on `main`.
 2. Download **Kora-Island-win-x64** under **Artifacts** and extract the entire ZIP.
 3. Run `KoraIsland.exe`. Keep the other files alongside it. The portable build includes the .NET runtime.
 
-Press **Ctrl+Alt+I** to show or hide the island. Right-click its tray icon for **Settings** or **Exit**. Choose which panels appear under **Settings → Modules**.
+Press **Ctrl+Alt+I** to show or hide the island. Hold the left mouse button on a tab, slide across the icons and release to open a panel. Right-click the tray icon for **Settings** or **Exit**. Choose which panels appear under **Settings → Modules**.
 
 The portable CI build leaves out Kora Voice. Translation is a separate download available in Settings.
 
@@ -92,7 +96,7 @@ The countdown follows the timer that finishes first. Hide the island and a runni
 
 ### Check the forecast
 
-In **Weather**, scroll sideways through the next 24 hours or down through the week. The first of your saved places supplies the temperature beside the clock.
+In **Weather**, drag sideways through the next 24 hours or vertically through the week. Flick to coast, then click to stop. The first of your saved places supplies the temperature beside the clock.
 
 <p align="center">
   <img src="docs/plain-weather.png" width="48%" alt="Plain weather panel with Kyoto's current temperature and hourly forecast">

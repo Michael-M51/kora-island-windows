@@ -56,6 +56,9 @@ public partial class IslandWindow : Window
         DropHost.Content = new DropPanel(app);
         ControlsHost.Content = new ControlsPanel(app);
         ClipboardHost.Content = new ClipboardPanel(app);
+        foreach (var panel in new FrameworkElement[] { WeatherView, ClipboardHost, DropHost, ControlsHost })
+            _ = new DragScroll(panel, () => !ReducedMotion);
+        InitializeTabDrag();
         if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("KORA_ISLAND_DATA_DIR"))) ShowInTaskbar = true;
         _rim = new RimEffect(EffectRim, () => _app.Audio.Peak);
         _glass = new LiquidGlassLayer(this, IslandSurface, GlassLayer, GlassBackdrop);
@@ -638,6 +641,12 @@ public partial class IslandWindow : Window
         if (TranslationLanguageMenuOpen)
         {
             if (e.Key == Key.Escape) { LiveLanguagePopup.IsOpen = false; e.Handled = true; }
+            return;
+        }
+        if (e.Key == Key.Escape && ModuleScroll.IsMouseCaptured)
+        {
+            ModuleScroll.ReleaseMouseCapture();
+            e.Handled = true;
             return;
         }
         if (e.Key == Key.Escape) { SourceSelector.IsDropDownOpen = false; _app.Collapse(); e.Handled = true; }

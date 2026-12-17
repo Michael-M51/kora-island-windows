@@ -1,7 +1,7 @@
 ; Kora Island installer (Inno Setup 6). One per-user install with the Kora Voice engine included; no admin rights.
 ; Build: powershell -File scripts\build-installer.ps1  (runs Build.cmd first, then ISCC).
 #ifndef MyVersion
-  #define MyVersion "0.3.2"
+  #define MyVersion "0.3.3"
 #endif
 #ifndef MyPublishDir
   #define MyPublishDir "..\artifacts\win-x64"

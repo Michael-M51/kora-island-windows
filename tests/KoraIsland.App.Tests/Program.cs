@@ -56,6 +56,7 @@ internal static class Program
             TestFocusView(controller);
             TestWeatherStrip();
             TestSidebar(controller);
+            TestTabDrag(controller);
             controller.FlushTimersAsync().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             controller.FlushClipboardAsync().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             controller.Drop.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
@@ -292,6 +293,22 @@ internal static class Program
         app.State.Collapse();
     }
 
+    private static void TestTabDrag(AppController app)
+    {
+        var island = new IslandWindow(app);
+        app.Open(IslandModule.Notes, activate: false);
+        Layout(island.IslandFrame, 420, 460);
+        var tabs = island.ModuleTabs.Children.Cast<System.Windows.Controls.Primitives.ToggleButton>()
+            .Where(tab => tab.Visibility == Visibility.Visible).ToArray();
+        Check(tabs.Length > 2 && tabs.All(tab =>
+        {
+            var center = tab.TranslatePoint(new Point(tab.ActualWidth / 2, tab.ActualHeight / 2), island.ModuleScroll);
+            return tab.ActualWidth > 0 && island.TabAt(center) == tab;
+        }), "Dragging across the top row targets each visible module and skips hidden tabs");
+        Check(island.TabAt(new Point(-1, 15)) == null && island.TabAt(new Point(20, 60)) == null,
+            "Releasing outside the module row cancels selection");
+    }
+
     private static void TestWeatherStrip()
     {
         var weather = new WeatherPanel { Visibility = Visibility.Collapsed };
@@ -308,6 +325,13 @@ internal static class Program
         Layout(host, 342, 440);
         Check(weather.HourScroller.ActualHeight >= 60 && weather.HourScroller.ScrollableWidth > 0,
             "Hourly forecasts loaded in a collapsed tab become visible and scroll horizontally");
+        double slow = 1200, fast = 1200, reverse = -1200;
+        double full = DragScroll.Coast(ref slow, .032);
+        double halves = DragScroll.Coast(ref fast, .016) + DragScroll.Coast(ref fast, .016);
+        Check(Math.Abs(full - halves) < .001 && Math.Abs(fast - slow) < .001 && slow is > 0 and < 1200,
+            "Flicks slow down consistently at different frame rates");
+        Check(Math.Abs(DragScroll.Coast(ref reverse, .032) + full) < .001 &&
+            DragScroll.Coast(ref slow, 2) < 150 && slow < 1, "Momentum respects direction and decays to rest");
         var picker = new PlacePicker();
         picker.Suggestions.ItemsSource = new[] { new SavedPlace("Paris", "France", "FR", 48.85, 2.35) };
         picker.SuggestionsPanel.Visibility = picker.Busy.Visibility = Visibility.Visible;

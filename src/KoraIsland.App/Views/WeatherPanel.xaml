@@ -54,7 +54,7 @@
     <StackPanel Visibility="{Binding WeatherHoursVisibility}" Margin="0,0,0,14">
      <TextBlock Text="NEXT 24 HOURS" Style="{StaticResource SectionLabel}"/>
      <Border Background="{DynamicResource Surface}" CornerRadius="12" Padding="4,10,4,8">
-      <ScrollViewer x:Name="HourScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Hours_PreviewMouseWheel">
+      <ScrollViewer x:Name="HourScroller" Background="Transparent" Cursor="Hand" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Hours_PreviewMouseWheel">
        <ItemsControl x:Name="Hours" ItemsSource="{Binding WeatherHours}" AutomationProperties.Name="Hourly forecast">
         <ItemsControl.Template>
          <ControlTemplate TargetType="ItemsControl"><StackPanel Orientation="Horizontal" IsItemsHost="True" SizeChanged="Hours_SizeChanged"/></ControlTemplate>
