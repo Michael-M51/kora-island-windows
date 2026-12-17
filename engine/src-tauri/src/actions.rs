@@ -9,7 +9,7 @@ use crate::managers::history::{
 use crate::managers::model::ModelManager;
 use crate::managers::transcription::StreamWorkKind;
 use crate::managers::transcription::TranscriptionManager;
-use crate::settings::{get_settings, AppSettings};
+use crate::settings::{get_settings, AppSettings, DictationProfile};
 use crate::shortcut;
 use crate::utils::{self, show_recording, show_transcribing};
 use crate::TranscriptionCoordinator;
@@ -208,7 +208,7 @@ pub(crate) async fn process_transcription_output(
     let converted = maybe_convert_chinese_variant(&effective_language, transcription).await;
     let final_text = format_dictation(
         converted.as_deref().unwrap_or(transcription),
-        settings.casual_dictation,
+        settings.effective_dictation_profile(),
         emphatic,
     );
     let post_processed_text = (final_text != transcription).then(|| final_text.clone());
@@ -219,9 +219,9 @@ pub(crate) async fn process_transcription_output(
     }
 }
 
-fn format_dictation(text: &str, casual: bool, emphatic: bool) -> String {
+fn format_dictation(text: &str, profile: DictationProfile, emphatic: bool) -> String {
     let mut text = crate::audio_toolkit::text::format_percentages(text);
-    if emphatic {
+    if emphatic && profile != DictationProfile::Formal {
         // Only upgrade a plain ending. Keep questions, ellipses and existing
         // exclamations, including those inside closing quotes.
         let end = text.trim_end_matches(['"', '\'', '”', '’', ')', ']', '}']);
@@ -235,10 +235,47 @@ fn format_dictation(text: &str, casual: bool, emphatic: bool) -> String {
             text.to_mut().replace_range(range, "!");
         }
     }
-    if casual {
-        casual_dictation_text(&text)
-    } else {
-        text.into_owned()
+    match profile {
+        DictationProfile::Standard => text.into_owned(),
+        DictationProfile::Casual => casual_dictation_text(&text),
+        DictationProfile::Informal => {
+            // Keep sentence boundaries, questions, ellipses and initialisms.
+            if let Some(stem) = text.strip_suffix('.') {
+                let word = stem.split_whitespace().next_back().unwrap_or_default();
+                if !word.contains('.')
+                    && (word.ends_with(char::is_alphanumeric) || word.ends_with('%'))
+                {
+                    let len = stem.len();
+                    text.to_mut().truncate(len);
+                }
+            }
+            text.into_owned()
+        }
+        DictationProfile::Formal | DictationProfile::BusinessCasual => {
+            let mut text = text.into_owned();
+            // A plain lowercase opening can be capitalized without changing
+            // mixed-case names, URLs or other custom spellings like iPhone.
+            if let Some(first) = text.split_whitespace().next() {
+                let word = first.trim_end_matches(['.', ',', '?', '!', ':']);
+                if !word.is_empty()
+                    && word
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || matches!(c, '\'' | '’'))
+                    && text.starts_with(first)
+                    && word.starts_with(|c: char| c.is_ascii_lowercase())
+                {
+                    text[..1].make_ascii_uppercase();
+                }
+            }
+            if text.ends_with(|c: char| c.is_ascii_alphanumeric())
+                || text
+                    .strip_suffix('%')
+                    .is_some_and(|s| s.ends_with(char::is_numeric))
+            {
+                text.push('.');
+            }
+            text
+        }
     }
 }
 
@@ -826,11 +863,55 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
 #[cfg(test)]
 mod tests {
     use super::{complete_unless_cancelled, is_blank_transcription, new_recording_attempt};
+    use crate::settings::DictationProfile::*;
     use std::future;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
     use std::thread;
     use std::time::Duration;
+
+    #[test]
+    fn profiles_control_endings_and_emphasis_without_rewriting_words() {
+        use super::format_dictation;
+        assert_eq!(format_dictation("thanks", Standard, false), "thanks");
+        assert_eq!(format_dictation("thanks", Formal, true), "Thanks.");
+        assert_eq!(format_dictation("thanks", BusinessCasual, true), "Thanks!");
+        assert_eq!(
+            format_dictation("iPhone costs 10 percent", BusinessCasual, false),
+            "iPhone costs 10%."
+        );
+        assert_eq!(format_dictation("Ready?", Formal, true), "Ready?");
+        assert_eq!(
+            format_dictation("thanks, I'll go.", Formal, true),
+            "Thanks, I'll go."
+        );
+        assert_eq!(format_dictation("Percent.", Formal, true), "%");
+        assert_eq!(
+            format_dictation("Yes. I'll go.", Informal, false),
+            "Yes. I'll go"
+        );
+        assert_eq!(format_dictation("Wait...", Informal, false), "Wait...");
+        assert_eq!(format_dictation("The U.S.", Informal, false), "The U.S.");
+        assert_eq!(
+            format_dictation("Yes. I'll go.", Casual, false),
+            "yes ill go"
+        );
+        assert_eq!(format_dictation("", Formal, false), "");
+    }
+
+    #[test]
+    fn profile_selection_overrides_legacy_casual_and_survives_storage() {
+        use crate::settings::AppSettings;
+        let mut settings = AppSettings::default();
+        assert_eq!(settings.effective_dictation_profile(), Standard);
+        settings.casual_dictation = true;
+        assert_eq!(settings.effective_dictation_profile(), Casual);
+        settings.dictation_profile = Some(BusinessCasual);
+        let value = serde_json::to_value(&settings).unwrap();
+        assert_eq!(value["dictation_profile"], "business_casual");
+        let loaded: AppSettings = serde_json::from_value(value).unwrap();
+        assert_eq!(loaded.effective_dictation_profile(), BusinessCasual);
+    }
 
     #[test]
     fn casual_dictation_drops_sentence_periods() {
@@ -871,8 +952,8 @@ mod tests {
             ),
             ("A percentage", "A percentage", "a percentage"),
         ] {
-            assert_eq!(super::format_dictation(input, false, false), standard);
-            assert_eq!(super::format_dictation(input, true, false), casual);
+            assert_eq!(super::format_dictation(input, Standard, false), standard);
+            assert_eq!(super::format_dictation(input, Casual, false), casual);
         }
     }
 
@@ -889,8 +970,8 @@ mod tests {
             ("", "", ""),
             ("Percent.", "%", "%"),
         ] {
-            assert_eq!(super::format_dictation(input, false, true), standard);
-            assert_eq!(super::format_dictation(input, true, true), casual);
+            assert_eq!(super::format_dictation(input, Standard, true), standard);
+            assert_eq!(super::format_dictation(input, Casual, true), casual);
         }
     }
 

@@ -66,7 +66,8 @@ These examples use Kora's Windows interface with sample music, clips, devices an
       <img src="docs/hover.png" width="100%" alt="Music preview with the current lyric highlighted in mint">
     </td>
     <td width="50%" valign="middle">
-      <p><strong>Click</strong> to switch players, skip tracks or jump to a different part of the song.</p>
+      <p>Click the <strong>song title or card</strong> to open your preferred player. Choose it under <strong>Settings → Modules → Music player</strong>.</p>
+      <p>Click the rest of the header for Kora’s playback controls, source picker and timeline.</p>
       <img src="docs/music.png" width="100%" alt="Expanded player with a timeline, playback controls and synced lyrics">
     </td>
   </tr>
@@ -81,7 +82,7 @@ Start a 25-minute session in **Timers**. Both layouts show your progress, the ne
   <img src="docs/timers.png" width="48%" alt="The same focus controls with a boat on a moonlit lake">
 </p>
 
-For a quick countdown, type `1h30m` or `4:30`. You can run up to three timers at once.
+For a quick countdown, type `1h30m` or `4:30`. You can run up to three timers at once. Preview the completion chime under **Settings → Modules → Module options**.
 
 <p align="center">
   <img src="docs/countdown.png" width="224" alt="Compact island with a progress ring and 08:15 countdown below it">
@@ -100,7 +101,7 @@ In **Weather**, scroll sideways through the next 24 hours or down through the we
 
 ### Save a clip or jot down a note
 
-Pin a room number in **Clipboard** so you can paste it again after copying something else. Use **Notes** for a longer list. Kora saves it on this PC as you type.
+Pin a room number in **Clipboard** so you can paste it again after copying something else. Scroll through pins and recent clips together, or use the arrow keys from search. Use **Notes** for a longer list. Kora saves it on this PC as you type.
 
 <p align="center">
   <img src="docs/clipboard.png" width="48%" alt="Clipboard search with a pinned study room and a recently copied reading assignment">
@@ -125,7 +126,7 @@ Use **Controls** to switch headphones, mute the microphone or turn down just one
 
 - **Files** keeps references to files and folders you drag onto the island. Removing a shelf item leaves the original alone.
 - **Drop** pairs a phone by QR code or transfers files with LocalSend on a trusted network.
-- **Voice** lets you dictate into another app or record a meeting with a local transcript when the optional engine is installed.
+- **Voice** lets you dictate into another app or record a meeting with a local transcript when the optional engine is installed. Choose a punctuation profile in **Voice → General** or add custom words in **Voice → Output and text**.
 
 See the [user guide](docs/GUIDE.md) for shortcuts, optional features, storage locations and removal instructions.
 

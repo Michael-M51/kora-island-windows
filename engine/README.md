@@ -4,6 +4,20 @@ The on-device dictation engine behind Kora Island. It records the microphone, tr
 
 Kora Voice has no windows of its own. Kora Island starts it hidden, passes it a private pipe name with `--kora-pipe`, and is its whole interface: the recording pill, the Voice tab (dictation, history and meetings) and every voice setting under Settings > Voice. Started any other way, it exits.
 
+## Dictation profiles
+
+Choose a profile in **Settings → Voice → General → Writing style**. Kora applies it locally after transcription, including when you retry a dictation. Changing profiles leaves your custom words, replacements and optional Whisper style prompt intact.
+
+| Profile | What happens to your text |
+| --- | --- |
+| Standard | Keep the model’s punctuation and use voice emphasis. |
+| Formal | Capitalize a plain English opening and add a missing final period. Speaking louder won’t add an exclamation mark. |
+| Business casual | Use the same sentence formatting as Formal and allow an emphatic ending. |
+| Informal | Drop the final period while keeping capitalization, commas, questions and exclamations. |
+| Casual | Use lowercase with minimal punctuation, keeping questions and exclamations. |
+
+Existing installations keep their previous style until you choose one. An explicit choice takes precedence over the legacy `startup_profile.json` file on restart.
+
 ## Dictating percentages and emphasis
 
 Say “twenty-five percent” for `25%` or “percent sign” for `%`. Saying “percent” on its own also inserts `%`. The word stays intact in questions like “What percent of the work is done?” Casual dictation keeps the symbol.

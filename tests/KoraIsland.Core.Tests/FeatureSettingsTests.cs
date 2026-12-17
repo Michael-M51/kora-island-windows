@@ -28,6 +28,15 @@ static class FeatureSettingsTests
             Check(settings.FavoriteOutputs.SequenceEqual(new[] { "a", "b" }) && settings.HiddenAccessories.Length == 64);
             Check(settings.AccessoryNames["device"].Length == 40);
         });
+        test("song clicks default to the session and only accept known players or a local executable", () =>
+        {
+            Check(new AppSettings().MusicPlayer == "auto");
+            foreach (var id in new[] { "spotify", "windows", "apple", "youtube", @"D:\My Music\Player.EXE" })
+                Check(new AppSettings { MusicPlayer = id }.Normalize().MusicPlayer == id);
+            foreach (var invalid in new[] { null, "", "player.exe", "file:///bad.exe", @"\\share\player.exe",
+                @"C:\Music\go.lnk", @"C:\Music\go.exe --open", "C:\\go.exe\" --open \"bad.exe" })
+                Check(new AppSettings { MusicPlayer = invalid! }.Normalize().MusicPlayer == "auto");
+        });
         test("module availability always leaves notes and follows every switch", () =>
         {
             var settings = new AppSettings

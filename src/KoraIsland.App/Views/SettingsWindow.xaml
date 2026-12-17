@@ -295,6 +295,13 @@
        <views:SettingRow Header="Music and media" Description="What's playing in any app, with its controls.">
         <CheckBox x:Name="MediaCheck" Style="{StaticResource Switch}"/>
        </views:SettingRow>
+       <views:SettingRow Header="Music player" Description="Click a song title or card to open this app. Playback controls still follow the selected source."
+                         Stacked="True" IsEnabled="{Binding IsChecked, ElementName=MediaCheck}">
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Click="BrowsePlayer_Click" AutomationProperties.Name="Choose a music player executable"/>
+         <ComboBox x:Name="PlayerSelect" DisplayMemberPath="Label" SelectedValuePath="Id" AutomationProperties.Name="Music player"/>
+        </DockPanel>
+       </views:SettingRow>
        <views:SettingRow Header="Synced lyrics" Description="Sends the song title, artist and available track length to LRCLIB.">
         <CheckBox x:Name="LyricsCheck" Style="{StaticResource Switch}"/>
        </views:SettingRow>
@@ -391,9 +398,12 @@
      </StackPanel>
 
      <StackPanel x:Name="ModulesAdvancedSection" Visibility="Collapsed">
-      <TextBlock Text="TIMERS AND FOCUS" Style="{StaticResource CardLabel}"/>
+      <Grid Margin="4,18,0,6">
+       <TextBlock Text="TIMERS AND FOCUS" Style="{StaticResource CardLabel}" VerticalAlignment="Center" Margin="0"/>
+       <Button Content="Preview chime" HorizontalAlignment="Right" Style="{StaticResource SmallButton}" Click="PreviewTimerChime_Click"/>
+      </Grid>
       <views:SettingsCard IsEnabled="{Binding IsChecked, ElementName=TimersCheck}">
-       <views:SettingRow Header="Play a completion sound"><CheckBox x:Name="TimerSoundCheck" Style="{StaticResource Switch}"/></views:SettingRow>
+       <views:SettingRow Header="Chime when a timer ends"><CheckBox x:Name="TimerSoundCheck" Style="{StaticResource Switch}"/></views:SettingRow>
        <views:SettingRow Header="Focus session" Description="1 to 120 minutes."><TextBox x:Name="FocusWorkBox" Style="{StaticResource NumberBox}" Tag="min" MaxLength="3"/></views:SettingRow>
        <views:SettingRow Header="Short break"><TextBox x:Name="FocusBreakBox" Style="{StaticResource NumberBox}" Tag="min" MaxLength="3"/></views:SettingRow>
        <views:SettingRow Header="Long break" Description="After every fourth focus session."><TextBox x:Name="FocusLongBreakBox" Style="{StaticResource NumberBox}" Tag="min" MaxLength="3"/></views:SettingRow>

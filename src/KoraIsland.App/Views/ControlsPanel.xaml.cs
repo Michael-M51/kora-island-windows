@@ -86,8 +86,7 @@ internal sealed class ControlsPanel : UserControl
         if (snapshot.Inputs.Count > 0)
         {
             AddLevel("Microphone", snapshot.InputVolume, "Microphone level", value => _app.Audio.SetInputVolume(value));
-            AddButton(SoundControlService.MicMuted() == true ? "Unmute microphone" : "Mute microphone",
-                () => SoundControlService.SetMicMuted(SoundControlService.MicMuted() != true));
+            AddButton(SoundControlService.MicMuted() == true ? "Unmute microphone" : "Mute microphone", _app.ToggleMicMute);
             var note = new TextBlock { Margin = new Thickness(12, 3, 12, 8), FontSize = 10, Opacity = 0.7, TextWrapping = TextWrapping.Wrap };
             note.Inlines.Add("Kora Voice uses its own microphone setting. ");
             var voiceSettings = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Voice settings"));

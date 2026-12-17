@@ -71,6 +71,8 @@ public sealed record AppSettings
     /// <summary>24-hour time on the island's clocks. The default follows Windows' short time format.</summary>
     public bool Clock24Hour { get; init; } = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('H');
     public bool MediaEnabled { get; init; } = true;
+    /// <summary>Which app opens on a song click. Playback controls always follow the selected media session.</summary>
+    public string MusicPlayer { get; init; } = "auto";
     public bool AudioEnabled { get; init; } = true;
     public bool ShelfEnabled { get; init; } = true;
     public bool BatteryEnabled { get; init; } = true;
@@ -134,6 +136,7 @@ public sealed record AppSettings
         EqualizerEnd = CleanHex(EqualizerEnd) ?? new AppSettings().EqualizerEnd,
         EqualizerLength = Math.Clamp(EqualizerLength, MinEqualizerLength, MaxEqualizerLength),
         MonitorId = MonitorId ?? "",
+        MusicPlayer = NormalizeMusicPlayer(MusicPlayer),
         WeatherCity = "",
         WeatherPlaces = ((WeatherPlaces ?? Array.Empty<string>()).Length > 0 ? WeatherPlaces! : new[] { WeatherCity ?? "" })
             .Select(x => (x ?? "").Trim()).Where(x => x.Length > 0).Select(x => x.Length > 80 ? x[..80] : x)
@@ -166,6 +169,17 @@ public sealed record AppSettings
         DropName = (DropName ?? "").Trim() is var name && name.Length > 40 ? name[..40] : name,
         ToggleShortcut = string.IsNullOrWhiteSpace(ToggleShortcut) ? "Ctrl+Alt+I" : ToggleShortcut.Trim()
     };
+
+    public static string NormalizeMusicPlayer(string? value)
+    {
+        string player = value?.Trim() ?? "";
+        if (player is "spotify" or "windows" or "apple" or "youtube") return player;
+        // A browsed player must be an executable on a drive, never a command line, link or UNC path.
+        if (player.Length > 7 && char.IsAsciiLetter(player[0]) && player[1] == ':' && player[2] == '\\'
+            && player.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            && !player.AsSpan(3).ContainsAny("\"<>|:*?/\0") && !player.Any(char.IsControl)) return player;
+        return "auto";
+    }
 
     private static string[] CleanIds(string[]? ids, int limit) => (ids ?? Array.Empty<string>())
         .Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Take(limit).ToArray();

@@ -86,7 +86,10 @@ internal sealed partial class AppController
             // Focus stays in the app with the selection, which is where Replace pastes.
             case LiveTranslation.ShortcutAction: _ = GuardAsync(TranslateSelectionAsync); break;
             case "OpenTimers": Open(IslandModule.Timers); break;
-            case "StartTimer": StartTimer(TimeSpan.FromSeconds(Settings.LastTimerSeconds), null); break;
+            case "StartTimer":
+                if (Settings.TimersEnabled && StartTimer(TimeSpan.FromSeconds(Settings.LastTimerSeconds)) is null)
+                    ShowError("Remove a timer to make room for another.");
+                break;
             case "OpenDrop": Open(IslandModule.Drop); break;
             case "OpenSound": Open(IslandModule.Controls); break;
             case "NextOutput": CycleOutput(); break;
@@ -113,8 +116,12 @@ internal sealed partial class AppController
 
     public void ToggleMicMute()
     {
-        if (SoundControlService.MicMuted() is not { } muted) { ShowError("No microphone was found."); return; }
-        SoundControlService.SetMicMuted(!muted);
+        if (SoundControlService.MicMuted() is not { } muted) { ShowError("Couldn't read the microphone state."); return; }
+        if (!SoundControlService.SetMicMuted(!muted))
+        {
+            ShowError("Couldn't change every microphone. Check your input devices.");
+            return;
+        }
         Alerts.Push("mic-mute", muted ? "Microphone on" : "Microphone muted", "All apps", muted ? "●" : "○", 40, TimeSpan.FromSeconds(2.5), State.Module);
         Refresh();
     }
@@ -177,16 +184,16 @@ internal sealed partial class AppController
             var saved = Settings.WeatherLocations;
             // Older settings kept plain names; those are still looked up by name until re-saved from the picker.
             var names = saved.Length == 0 ? Settings.WeatherPlaces : Array.Empty<string>();
-            bool here = Settings.WeatherHere || (saved.Length == 0 && names.Length == 0);
-            // Every place at once, in the user's order; "my location" leads so the clock shows where you are.
-            var lookups = (here ? new[] { HereAsync(fahrenheit, timeout.Token) } : Array.Empty<Task<WeatherSnapshot?>>())
-                .Concat(saved.Select(p => ForecastAsync(p, fahrenheit, timeout.Token)))
-                .Concat(names.Select(name => LookUpAsync(name, fahrenheit, timeout.Token))).ToArray();
+            // The first saved city supplies the clock. Windows location is an optional extra.
+            var lookups = saved.Select(p => ForecastAsync(p, fahrenheit, timeout.Token))
+                .Concat(names.Select(name => LookUpAsync(name, fahrenheit, timeout.Token))).ToList();
+            if (Settings.WeatherHere) lookups.Add(HereAsync(fahrenheit, timeout.Token));
             var results = await Task.WhenAll(lookups);
             if (generation != _weatherGeneration || !Settings.WeatherEnabled) return;
             WeatherAll = results.OfType<WeatherSnapshot>().ToList();
-            var missing = names.Where((name, i) => results[(here ? 1 : 0) + i] is null).ToList();
+            var missing = names.Where((name, i) => results[i] is null).ToList();
             WeatherStatus = missing.Count > 0 ? $"Not found: {string.Join(", ", missing)}. Check the spelling in Settings."
+                : lookups.Count == 0 ? "Add a city in Weather settings."
                 : WeatherAll.Count == 0 ? "Add a place in Settings, or allow location for desktop apps in Windows."
                 : "Updated " + DateTime.Now.ToString("t") + " · Open-Meteo";
         }

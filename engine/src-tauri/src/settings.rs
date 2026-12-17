@@ -91,6 +91,16 @@ pub struct WordReplacement {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum DictationProfile {
+    Standard,
+    Formal,
+    BusinessCasual,
+    Informal,
+    Casual,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum OverlayPosition {
     Top,
@@ -382,9 +392,11 @@ pub struct AppSettings {
     /// as a fuzzy vocabulary correction or sent to an external LLM.
     #[serde(default)]
     pub transcription_prompt: String,
-    /// Apply the local casual style after recognition, independent of the decoder prompt.
+    /// Legacy installation preference, used until the user picks a profile.
     #[serde(default)]
     pub casual_dictation: bool,
+    #[serde(default)]
+    pub dictation_profile: Option<DictationProfile>,
     #[serde(default)]
     pub word_replacements: Vec<WordReplacement>,
     #[serde(default)]
@@ -691,6 +703,7 @@ pub fn get_default_settings() -> AppSettings {
         custom_words: Vec::new(),
         transcription_prompt: String::new(),
         casual_dictation: false,
+        dictation_profile: None,
         word_replacements: Vec::new(),
         model_unload_timeout: ModelUnloadTimeout::default(),
         word_correction_threshold: default_word_correction_threshold(),
@@ -769,7 +782,17 @@ fn migrate_retired_cloud_settings(raw: &serde_json::Value, settings: &mut AppSet
     changed
 }
 
-/// Respect the installed profile's dictation style without editing the decoder prompt.
+impl AppSettings {
+    pub fn effective_dictation_profile(&self) -> DictationProfile {
+        self.dictation_profile.unwrap_or(if self.casual_dictation {
+            DictationProfile::Casual
+        } else {
+            DictationProfile::Standard
+        })
+    }
+}
+
+/// Respect the installed profile's dictation style until the user chooses one.
 pub fn startup_settings(app: &AppHandle) -> AppSettings {
     #[derive(Deserialize)]
     struct StartupProfile {
@@ -777,6 +800,9 @@ pub fn startup_settings(app: &AppHandle) -> AppSettings {
     }
 
     let mut settings = get_settings(app);
+    if settings.dictation_profile.is_some() {
+        return settings;
+    }
     let path = crate::paths::data_dir().join("startup_profile.json");
     let Ok(bytes) = std::fs::read(path) else {
         return settings;

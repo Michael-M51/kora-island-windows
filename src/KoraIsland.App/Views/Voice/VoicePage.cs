@@ -59,17 +59,19 @@ internal abstract class VoicePage : UserControl
     {
         if (!App.Dictation.Connected)
         {
-            _offlineText.Text = App.Dictation.Enabled
-                ? "Kora Voice is starting. These settings appear once it's ready."
-                : "Voice dictation is off. Turn it on in Island > Modules to change these settings.";
+            _offlineText.Text = !App.Dictation.Enabled
+                ? "Voice dictation is off. Turn it on in Island > Modules to change these settings."
+                : App.Dictation.EnginePath is null ? "This build is missing Kora Voice. Install a build that includes it to use dictation."
+                : "Kora Voice is starting. These settings appear once it's ready.";
             _offline.Visibility = Visibility.Visible; Form.Panel.IsEnabled = false;
             return;
         }
-        _offline.Visibility = Visibility.Collapsed; Form.Panel.IsEnabled = true;
+        // Handlers ignore changes during a fill. Prevent edits until all overlapping fills finish.
+        _offline.Visibility = Visibility.Collapsed; Form.Panel.IsEnabled = false;
         _filling++;
         try { Settings = await Api.SettingsAsync(); await FillAsync(); }
         catch (VoiceEngineException e) { Report(e.Message); }
-        finally { _filling--; }
+        finally { _filling--; Form.Panel.IsEnabled = !Filling && App.Dictation.Connected; }
     }
 
     /// <summary>True while the page is setting its own controls; change handlers return early.</summary>

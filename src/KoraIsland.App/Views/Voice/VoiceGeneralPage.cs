@@ -17,8 +17,21 @@ internal sealed class VoiceGeneralPage : VoicePage
     private Slider _holdMs = null!, _gain = null!, _volume = null!;
     private ComboBox _model = null!, _language = null!, _microphone = null!, _channel = null!, _soundTheme = null!, _output = null!;
     private TextBox _stylePrompt = null!;
+    private ComboBox _profile = null!;
+    private SettingRow _profileRow = null!;
     private SettingRow _permission = null!;
     private List<VoiceModel> _models = new();
+
+    private sealed record Profile(string Id, string Label, string Description, string Example);
+
+    private static readonly Profile[] Profiles =
+    {
+        new("standard", "Standard", "Keep the model’s punctuation. A louder ending can add an exclamation mark.", "Yes, the file is ready."),
+        new("formal", "Formal", "Finish plain sentences with a period, even if you speak louder.", "Yes, the file is ready."),
+        new("business_casual", "Business casual", "Finish plain sentences with a period. A louder ending can add an exclamation mark.", "Yes, the file is ready!"),
+        new("informal", "Informal", "Drop the final period. Keep capitals, commas and questions.", "Yes, the file is ready"),
+        new("casual", "Casual", "Use lowercase and minimal punctuation. Keep questions and exclamations.", "yes the file is ready"),
+    };
 
     public override string Title => "Voice";
     public override string Subtitle => "Your dictation shortcut, the model that listens, and your microphone. Changes apply right away.";
@@ -41,8 +54,19 @@ internal sealed class VoiceGeneralPage : VoicePage
         _language = f.Choice("Language", id => Apply("change_selected_language_setting", new { language = id }));
         _translate = f.Toggle("Translate to English", on => Apply("change_translate_to_english_setting", new { enabled = on }),
             "Transcribe any supported language as English text.");
+
+        f.Section("Writing style");
+        _profile = new ComboBox { Width = 200, ItemsSource = Profiles, DisplayMemberPath = nameof(Profile.Label), SelectedValuePath = nameof(Profile.Id) };
+        _profileRow = f.Row("Dictation profile", _profile);
+        _profile.SelectionChanged += (_, _) =>
+        {
+            if (_profile.SelectedItem is not Profile profile) return;
+            _profileRow.Description = profile.Description;
+            _profileRow.Note = "“" + profile.Example + "”";
+            Apply("change_dictation_profile_setting", new { profile = profile.Id });
+        };
         _stylePrompt = f.Text("Style prompt", text => Apply("change_transcription_prompt_setting", new { prompt = text }),
-            "Use a style example in the language you're dictating. Whisper follows its tone and punctuation; leave empty for the model's default.", multiline: true);
+            "Optional example in the language you dictate. Whisper follows its tone before the profile adjusts punctuation.", multiline: true);
 
         f.Section("Microphone");
         var privacy = new Button { Content = "Open privacy settings" };
@@ -77,6 +101,13 @@ internal sealed class VoiceGeneralPage : VoicePage
         _pushToTalk.IsChecked = s.PushToTalk; _smartMouse.IsChecked = s.SmartMouseButton;
         VoiceForm.Quiet(_holdMs, Math.Clamp(s.SmartMouseButtonHoldMs, 100, 500)); _holdMs.IsEnabled = s.SmartMouseButton;
         _translate.IsChecked = s.TranslateToEnglish; _stylePrompt.Text = s.TranscriptionPrompt;
+        _profile.SelectedValue = s.DictationProfile;
+        _profile.IsEnabled = _profile.SelectedItem is not null;
+        if (!_profile.IsEnabled)
+        {
+            _profileRow.Description = "Update Kora Voice to choose a dictation profile.";
+            _profileRow.Note = "";
+        }
         _alwaysOn.IsChecked = s.AlwaysOnMicrophone; _mute.IsChecked = s.MuteWhileRecording;
         VoiceForm.Quiet(_gain, Math.Clamp(s.MicrophoneGainDb, -20, 30));
         _feedback.IsChecked = s.AudioFeedback; VoiceForm.Quiet(_volume, Math.Round(s.AudioFeedbackVolume * 100));

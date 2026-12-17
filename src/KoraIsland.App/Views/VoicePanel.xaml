@@ -93,7 +93,7 @@
    <StackPanel>
     <TextBlock x:Name="MeetingHeadline" Text="Record a meeting" FontSize="20" FontWeight="SemiBold"/>
     <TextBlock x:Name="MeetingStatus" Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,12" TextWrapping="Wrap"
-     Text="Records your microphone and what the PC plays, transcribes it as it goes, and saves it to History."/>
+     Text="Records PC audio and your microphone if available. Stop to save the recording and transcript to History."/>
    </StackPanel>
    <Grid Grid.Row="1" Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <Button x:Name="MeetingButton" Content="●  Start recording" Style="{StaticResource AccentButton}" Height="40" Click="Meeting_Click" AutomationProperties.Name="Start or stop the meeting recording"/>

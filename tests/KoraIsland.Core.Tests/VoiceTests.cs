@@ -65,6 +65,17 @@ static class VoiceTests
         });
         test("voice request without parameters sends an empty object", () =>
             Equal("{\"id\":1,\"m\":\"get_app_settings\",\"p\":{}}", VoiceProtocol.Request(1, "get_app_settings", null)));
+        test("voice profiles preserve a separate style prompt and detect older engines", () =>
+        {
+            using var current = JsonDocument.Parse("""{"dictation_profile":"business_casual","transcription_prompt":"Your example"}""");
+            var settings = VoiceJson.Read<VoiceSettings>(current.RootElement)!;
+            Equal("business_casual", settings.DictationProfile);
+            Equal("Your example", settings.TranscriptionPrompt);
+            Equal("""{"id":5,"m":"change_dictation_profile_setting","p":{"profile":"business_casual"}}""",
+                VoiceProtocol.Request(5, "change_dictation_profile_setting", new { profile = settings.DictationProfile }));
+            using var legacy = JsonDocument.Parse(Settings);
+            True(VoiceJson.Read<VoiceSettings>(legacy.RootElement)!.DictationProfile is null);
+        });
         test("voice request keeps explicit nulls", () =>
             Equal("{\"id\":3,\"m\":\"set_selected_channel\",\"p\":{\"channel\":null}}", VoiceProtocol.Request(3, "set_selected_channel", new { channel = (int?)null })));
         test("voice request nests records in engine field names", () =>

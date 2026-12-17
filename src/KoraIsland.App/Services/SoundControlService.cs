@@ -13,37 +13,46 @@ internal static class SoundControlService
     private const int Capture = 1;
     private static Guid _context = new("B6F4C4E3-6E47-4C2C-9D38-7F5B21B1A5F0");
 
-    /// <summary>Null when there is no microphone.</summary>
+    /// <summary>Only offer to unmute when every default capture device is known to be muted.</summary>
     public static bool? MicMuted()
     {
-        bool? muted = null;
-        WithMic(volume => { if (volume.GetMute(out var m) == 0) muted = m; });
-        return muted;
+        bool allMuted = true;
+        bool read = WithMic(volume =>
+        {
+            if (volume.GetMute(out var muted) < 0) return false;
+            allMuted &= muted;
+            return true;
+        });
+        return read ? allMuted : null;
     }
 
-    public static void SetMicMuted(bool mute) => WithMic(volume => volume.SetMute(mute, ref _context));
+    public static bool SetMicMuted(bool mute) => WithMic(volume => volume.SetMute(mute, ref _context) >= 0);
 
-    private static void WithMic(Action<IAudioEndpointVolume> action) => Use(enumerator =>
-    {
-        // eConsole and eCommunications can be different microphones; mute both so calls are covered.
-        foreach (var role in new[] { 0, 2 })
-        {
-            if (enumerator.GetDefaultAudioEndpoint(Capture, role, out var device) != 0) continue;
-            try
-            {
-                var iid = typeof(IAudioEndpointVolume).GUID;
-                if (device.Activate(ref iid, 23, IntPtr.Zero, out var instance) != 0) continue;
-                try { action((IAudioEndpointVolume)instance); } finally { Release(instance); }
-            }
-            finally { Release(device); }
-        }
-    });
-
-    private static void Use(Action<IMMDeviceEnumerator> action)
+    private static bool WithMic(Func<IAudioEndpointVolume, bool> action)
     {
         IMMDeviceEnumerator? enumerator = null;
-        try { enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject(); action(enumerator); }
-        catch (Exception e) { AppLog.Write("Sound.Control", e); }
+        try
+        {
+            enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+            bool found = false, success = true;
+            // eConsole and eCommunications can be different microphones. Try both even if one fails.
+            foreach (var role in new[] { 0, 2 })
+            {
+                int result = enumerator.GetDefaultAudioEndpoint(Capture, role, out var device);
+                if (result == unchecked((int)0x80070490)) continue; // No endpoint assigned to this role.
+                if (result < 0) { success = false; continue; }
+                try
+                {
+                    var iid = typeof(IAudioEndpointVolume).GUID;
+                    if (device.Activate(ref iid, 23, IntPtr.Zero, out var instance) < 0) { success = false; continue; }
+                    found = true;
+                    try { success &= action((IAudioEndpointVolume)instance); } finally { Release(instance); }
+                }
+                finally { Release(device); }
+            }
+            return found && success;
+        }
+        catch (Exception e) { AppLog.Write("Sound.Control", e); return false; }
         finally { Release(enumerator); }
     }
 

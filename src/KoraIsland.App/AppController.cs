@@ -399,6 +399,9 @@ internal sealed partial class AppController : IDisposable
         }
         var old = Settings;
         Settings = settings;
+        // Stopping Drop from the tray must also update an already-open settings form.
+        if (old.DropEnabled && !settings.DropEnabled && _settingsWindow is not null)
+            _settingsWindow.DropCheck.IsChecked = false;
         ApplyExtrasSettings(old);
         ApplyClipboardSettings(old);
         ApplyTranslatorSettings(old);

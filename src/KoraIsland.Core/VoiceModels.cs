@@ -56,6 +56,7 @@ public sealed record VoiceSettings
     public bool DebugMode { get; init; }
     public string LogLevel { get; init; } = "";
     public List<string> CustomWords { get; init; } = new();
+    public string? DictationProfile { get; init; }
     public string TranscriptionPrompt { get; init; } = "";
     public List<WordReplacement> WordReplacements { get; init; } = new();
     public string ModelUnloadTimeout { get; init; } = "";

@@ -15,8 +15,7 @@ public partial class ClipboardPanel : UserControl
     private readonly AppController _app;
     private readonly System.Collections.Generic.Dictionary<string, ClipRow> _rows = new(StringComparer.Ordinal);
     private string _renderKey = "";
-    public ObservableCollection<ClipRow> PinnedRows { get; } = new();
-    public ObservableCollection<ClipRow> RecentRows { get; } = new();
+    public ObservableCollection<ClipRow> Rows { get; } = new();
 
     internal ClipboardPanel(AppController app)
     {
@@ -30,13 +29,13 @@ public partial class ClipboardPanel : UserControl
         var pinned = _app.Clips.Pinned.Where(e => (kind is null || e.Kind == kind) && e.Matches(query.Trim())).ToArray();
         var recent = _app.Clips.Recent.Where(e => (kind is null || e.Kind == kind) && e.Matches(query.Trim())).ToArray();
         string key = $"{query}\u001f{FilterBox.SelectedIndex}\u001f{_app.ClipPinPromptVisible}\u001f{_app.Settings.KeepPinnedClips}\u001f{_app.TranslatorReady}\u001f"
-            + $"{_app.Clips.Pinned.Count}:{_app.Clips.Recent.Count}|"
+            + $"{_app.TranslationTarget.Code}|{_app.Clips.Pinned.Count}:{_app.Clips.Recent.Count}|"
             + string.Join(",", pinned.Select(e => e.Id)) + "|" + string.Join(",", recent.Select(e => e.Id)) + "|"
             + string.Join(",", pinned.Concat(recent).Select(e => _app.TranslationFor(e.Id)).OfType<ClipTranslation>()
-                .Select(t => $"{t.ClipId}:{t.Status}:{t.Quality}:{t.Text.Length}"));
+                .Select(t => $"{t.ClipId}:{t.Target}:{t.Status}:{t.Quality}:{t.Text.Length}"));
         if (_renderKey == key) return;
         _renderKey = key;
-        SetRows(PinnedRows, pinned); SetRows(RecentRows, recent);
+        SetRows(pinned.Concat(recent));
         var liveIds = pinned.Concat(recent).Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var id in _rows.Keys.Where(id => !liveIds.Contains(id)).ToArray()) _rows.Remove(id);
         PinPrompt.Visibility = _app.ClipPinPromptVisible ? Visibility.Visible : Visibility.Collapsed;
@@ -46,26 +45,39 @@ public partial class ClipboardPanel : UserControl
         EmptyText.Text = query.Trim().Length > 0 || FilterBox.SelectedIndex != 0
             ? "No matching clips."
             : "Copy something to see it here.";
-        EmptyState.Visibility = PinnedRows.Count + RecentRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        PinnedHeading.Visibility = PinnedRows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        RecentHeading.Visibility = RecentRows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        EmptyState.Visibility = Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void FocusSearch() { SearchBox.Focus(); SearchBox.SelectAll(); }
-    private void SetRows(ObservableCollection<ClipRow> destination, System.Collections.Generic.IEnumerable<ClipEntry> entries)
+    private void SetRows(System.Collections.Generic.IEnumerable<ClipEntry> entries)
     {
-        destination.Clear();
+        Rows.Clear();
         foreach (var entry in entries)
         {
             if (!_rows.TryGetValue(entry.Id, out var row)) _rows[entry.Id] = row = new ClipRow(entry);
-            row.Update(entry, _app.TranslationFor(entry.Id), _app.TranslatorReady);
-            destination.Add(row);
+            row.Update(entry, _app.TranslationFor(entry.Id), _app.TranslatorReady, _app.TranslationTarget.Code);
+            Rows.Add(row);
         }
     }
     private ClipEntry? Entry(object? sender) => sender is FrameworkElement { Tag: string id } ? _app.Clips.Get(id) : null;
     private void Panel_Loaded(object sender, RoutedEventArgs e) => Refresh();
-    private void Search_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) Refresh(); }
-    private void Filter_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) Refresh(); }
+    private void Filters_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        Refresh();
+        if (ClipList.Template.FindName("HistoryScroll", ClipList) is ScrollViewer history) history.ScrollToTop();
+    }
+
+    private void History_Wheel(object sender, MouseWheelEventArgs e)
+    {
+        // WPF rounds even the smallest touchpad movement up to a full wheel notch.
+        if (Math.Abs(e.Delta) >= Mouse.MouseWheelDeltaForOneLine) return;
+        var history = (ScrollViewer)sender;
+        int lines = SystemParameters.WheelScrollLines;
+        double distance = lines < 0 ? history.ViewportHeight : 16.0 * lines;
+        history.ScrollToVerticalOffset(history.VerticalOffset - distance * e.Delta / Mouse.MouseWheelDeltaForOneLine);
+        e.Handled = true;
+    }
     private void Paste_Click(object sender, RoutedEventArgs e) { if (Entry(sender) is { } entry) _ = _app.GuardAsync(() => _app.PasteClipAsync(entry, false)); }
     private void Copy_Click(object sender, RoutedEventArgs e) { if (Entry(sender) is { } entry) _app.CopyClip(entry, false); }
     private void Translate_Click(object sender, RoutedEventArgs e) { if (Entry(sender) is { } entry) _app.TranslateClip(entry.Id); }
@@ -95,17 +107,13 @@ public partial class ClipboardPanel : UserControl
 
     private void Panel_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (SearchBox.IsKeyboardFocusWithin && e.Key is Key.Up or Key.Down)
+        if (SearchBox.IsKeyboardFocusWithin && e.Key is Key.Up or Key.Down && Rows.Count > 0)
         {
-            var list = e.Key == Key.Down ? (PinnedRows.Count > 0 ? PinnedList : RecentList)
-                : (RecentRows.Count > 0 ? RecentList : PinnedList);
-            if (list.Items.Count > 0)
-            {
-                list.SelectedIndex = e.Key == Key.Down ? 0 : list.Items.Count - 1;
-                if (list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) is ListBoxItem item) item.Focus();
-                else list.Focus();
-                e.Handled = true;
-            }
+            ClipList.SelectedIndex = e.Key == Key.Down ? 0 : Rows.Count - 1;
+            ClipList.ScrollIntoView(ClipList.SelectedItem);
+            if (ClipList.ItemContainerGenerator.ContainerFromIndex(ClipList.SelectedIndex) is ListBoxItem item) item.Focus();
+            else ClipList.Focus();
+            e.Handled = true;
             return;
         }
         // A selection can outlive focus. Never take editing keys from the search box or a row button.
@@ -133,6 +141,7 @@ public partial class ClipboardPanel : UserControl
         private bool _canTranslate;
         private BitmapSource? _thumbnail;
         public string Id => _entry.Id;
+        public string Section => _entry.Pinned ? "PINNED" : "RECENT";
         public ClipKind Kind => _entry.Kind;
         public string Preview => _entry.Kind switch
         {
@@ -150,8 +159,7 @@ public partial class ClipboardPanel : UserControl
                 return _thumbnail ??= ClipboardImages.Thumbnail(_entry.Png);
             }
         }
-        public Visibility TranslateVisibility => _canTranslate && _entry.Kind == ClipKind.Text
-            && _translation is null or { Status: TranslationStatus.Failed } ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility TranslateVisibility => _canTranslate ? Visibility.Visible : Visibility.Collapsed;
         public Visibility TranslationVisibility => _translation is null ? Visibility.Collapsed : Visibility.Visible;
         public Visibility TranslationTextVisibility => _translation is { Status: TranslationStatus.Done } ? Visibility.Visible : Visibility.Collapsed;
         public Visibility TranslationActionsVisibility => TranslationTextVisibility;
@@ -168,7 +176,13 @@ public partial class ClipboardPanel : UserControl
             _ => "",
         };
         internal ClipRow(ClipEntry entry) => _entry = entry;
-        internal void Update(ClipEntry entry, ClipTranslation? translation, bool canTranslate)
-        { _entry = entry; _translation = translation; _canTranslate = canTranslate; }
+        internal void Update(ClipEntry entry, ClipTranslation? translation, bool translatorReady, string target)
+        {
+            _entry = entry;
+            _translation = translation;
+            _canTranslate = translatorReady && entry.Kind == ClipKind.Text &&
+                (translation is null or { Status: TranslationStatus.Failed } ||
+                 translation.Status == TranslationStatus.Done && translation.Target != target);
+        }
     }
 }

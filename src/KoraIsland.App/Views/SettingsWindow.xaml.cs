@@ -42,6 +42,7 @@ public partial class SettingsWindow : Window
     /// <summary>The window has the Windows 11 acrylic backdrop behind it (Liquid Glass).</summary>
     private bool _glass;
     private bool _engineConnected;
+
     internal SettingsWindow(AppController app)
     {
         _app = app; InitializeComponent();
@@ -172,6 +173,7 @@ public partial class SettingsWindow : Window
         LyricsCheck.IsChecked = s.LyricsEnabled; WeatherCheck.IsChecked = s.WeatherEnabled; _ = Picker.LoadAsync(s.WeatherLocations, s.WeatherPlaces); Picker.Here = s.WeatherHere; FahrenheitRadio.IsChecked = s.WeatherFahrenheit; CelsiusRadio.IsChecked = !s.WeatherFahrenheit; ScrollCheck.IsChecked = s.ScrollVolume; ClipboardCheck.IsChecked = s.ClipboardEnabled;
         ClockCheck.IsChecked = s.ShowClock; Clock12Radio.IsChecked = !s.Clock24Hour; Clock24Radio.IsChecked = s.Clock24Hour; MotionCheck.IsChecked = s.ReducedMotion; StartupCheck.IsChecked = s.StartWithWindows;
         MediaCheck.IsChecked = s.MediaEnabled; AudioCheck.IsChecked = s.AudioEnabled;
+        SelectPlayer(s.MusicPlayer);
         ShelfCheck.IsChecked = s.ShelfEnabled; PersistShelfCheck.IsChecked = s.PersistShelf;
         BatteryCheck.IsChecked = s.BatteryEnabled; BatteryAlertsCheck.IsChecked = s.BatteryAlerts;
         TimersCheck.IsChecked = s.TimersEnabled; TimerSoundCheck.IsChecked = s.TimerSound;
@@ -250,6 +252,7 @@ public partial class SettingsWindow : Window
         LyricsEnabled = Yes(LyricsCheck), WeatherEnabled = Yes(WeatherCheck), WeatherLocations = Picker.Places.ToArray(), WeatherPlaces = Array.Empty<string>(), WeatherHere = Picker.Here, WeatherFahrenheit = FahrenheitRadio.IsChecked == true, ScrollVolume = Yes(ScrollCheck), ClipboardEnabled = Yes(ClipboardCheck),
         ReducedMotion = Yes(MotionCheck), StartWithWindows = Yes(StartupCheck),
         MediaEnabled = Yes(MediaCheck), AudioEnabled = Yes(AudioCheck),
+        MusicPlayer = PlayerSelect.SelectedValue as string ?? "auto",
         ShelfEnabled = Yes(ShelfCheck), PersistShelf = Yes(PersistShelfCheck),
         TimersEnabled = Yes(TimersCheck), TimerSound = Yes(TimerSoundCheck),
         FocusWorkMinutes = (int)Number(FocusWorkBox, "Focus session", 1, 120, _app.Settings.FocusWorkMinutes),
@@ -266,6 +269,27 @@ public partial class SettingsWindow : Window
         DropFolder = ReadDropFolder(), DropName = DropNameBox.Text.Trim(), DropBrowserPort = ReadDropPort(),
         BatteryEnabled = Yes(BatteryCheck), BatteryAlerts = Yes(BatteryAlertsCheck)
     };
+    private void PreviewTimerChime_Click(object sender, RoutedEventArgs e) => _app.PlayTimerChime();
+
+    private void SelectPlayer(string player)
+    {
+        var choices = MusicPlayer.Choices.Select(item => new Choice(item.Id, item.Label)).ToList();
+        if (Path.IsPathFullyQualified(player)) choices.Add(new(player, Path.GetFileName(player)));
+        PlayerSelect.ItemsSource = choices;
+        PlayerSelect.SelectedValue = player;
+    }
+    private void BrowsePlayer_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new Microsoft.Win32.OpenFileDialog { Title = "Choose a music player", Filter = "Applications (*.exe)|*.exe" };
+        if (picker.ShowDialog(this) != true) return;
+        if (AppSettings.NormalizeMusicPlayer(picker.FileName) == "auto")
+        {
+            ErrorText.Text = "Choose a player installed on a local drive.";
+            return;
+        }
+        ErrorText.Text = "";
+        SelectPlayer(picker.FileName);
+    }
     private string ReadDropFolder()
     {
         var path = DropFolderBox.Text.Trim();

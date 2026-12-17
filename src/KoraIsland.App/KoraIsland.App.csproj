@@ -25,6 +25,7 @@
     <PackageReference Include="System.Management" Version="10.0.12"/>
   </ItemGroup>
   <ItemGroup><Resource Include="Assets/Lake/*.png"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/TimerChime.wav" LogicalName="TimerChime.wav"/></ItemGroup>
   <!-- Compiled at runtime by GlassEffect with the D3D compiler that ships with Windows. -->
   <ItemGroup><EmbeddedResource Include="Views/LiquidGlass.hlsl" LogicalName="KoraIsland.App.Views.LiquidGlass.hlsl"/></ItemGroup>
 </Project>

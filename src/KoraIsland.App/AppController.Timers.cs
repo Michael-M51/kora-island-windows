@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Media;
 using System.Threading.Tasks;
@@ -12,6 +14,7 @@ internal sealed partial class AppController
 {
     private TimerService? _timerService;
     private DispatcherTimer? _timerWake;
+    private SoundPlayer? _timerChime;
     private (FocusPhase Phase, TimeSpan Duration)? _focusSuggestion;
     private readonly object _timerSaveLock = new();
     private Task _timerSaveTask = Task.CompletedTask;
@@ -42,7 +45,7 @@ internal sealed partial class AppController
             foreach (var timer in expired) CompleteFocus(timer);
             string names = string.Join(", ", expired.Select(t => string.IsNullOrWhiteSpace(t.Label) ? "Timer" : t.Label));
             Alerts.Push("timer-closed", "Finished while Kora was closed", names, "◷", 85, TimeSpan.FromSeconds(8), IslandModule.Timers);
-            if (Settings.TimerSound && expired.Any(t => t.DeadlineUtc is { } due && DateTimeOffset.UtcNow - due <= TimeSpan.FromSeconds(60))) SystemSounds.Exclamation.Play();
+            ChimeForCompletions(expired);
             if (State.Suppressed) NotifyTimer("Timer finished while Kora was closed", names);
             SaveTimers();
         }
@@ -70,7 +73,33 @@ internal sealed partial class AppController
     public void DisposeTimers()
     {
         _timerWake?.Stop();
+        _timerChime?.Stream?.Dispose();
+        _timerChime?.Dispose();
     }
+
+    internal void PlayTimerChime()
+    {
+        try
+        {
+            _timerChime ??= new SoundPlayer(typeof(AppController).Assembly.GetManifestResourceStream("TimerChime.wav")
+                ?? throw new FileNotFoundException("Missing timer chime."));
+            _timerChime.Play();
+        }
+        catch (Exception error)
+        {
+            AppLog.Write("Timers.Chime", error);
+            SystemSounds.Asterisk.Play();
+        }
+    }
+
+    private void ChimeForCompletions(IReadOnlyList<TimerEntry> expired)
+    {
+        // One chime for simultaneous deadlines. Stay quiet for old timers after sleep or restart.
+        if (!Settings.TimerSound || expired.Count == 0) return;
+        var cutoff = DateTimeOffset.UtcNow.AddMinutes(-1);
+        if (expired.Any(timer => timer.DeadlineUtc >= cutoff)) PlayTimerChime();
+    }
+
     public Task FlushTimersAsync()
     {
         SaveTimers(); lock (_timerSaveLock) return _timerSaveTask;
@@ -91,7 +120,12 @@ internal sealed partial class AppController
     public bool ResumeTimer(string id) => ChangeTimer(() => Timers.Resume(id));
     public bool AddTimer(string id, TimeSpan amount) => ChangeTimer(() => Timers.Add(id, amount));
     public bool RestartTimer(string id) => ChangeTimer(() => Timers.Restart(id));
-    public bool RemoveTimer(string id) => ChangeTimer(() => { _focusSuggestion = null; return Timers.Remove(id); });
+    public bool RemoveTimer(string id) => ChangeTimer(() =>
+    {
+        if (Timers.Get(id) is not { } timer || !Timers.Remove(id)) return false;
+        if (timer.Phase != FocusPhase.None) _focusSuggestion = null;
+        return true;
+    });
 
     public TimerEntry? StartFocus()
     {
@@ -132,11 +166,9 @@ internal sealed partial class AppController
             CompleteFocus(timer);
             var label = string.IsNullOrWhiteSpace(timer.Label) ? "Timer" : timer.Label;
             Alerts.Push("timer-" + timer.Id, $"{label} is done", "", "◷", 85, TimeSpan.FromSeconds(8), IslandModule.Timers);
-            var late = timer.DeadlineUtc is { } due ? DateTimeOffset.UtcNow - due : TimeSpan.MaxValue;
-            if (Settings.TimerSound && late <= TimeSpan.FromSeconds(60)) SystemSounds.Exclamation.Play();
             if (State.Suppressed) NotifyTimer("Timer finished", label);
         }
-        if (expired.Count > 0) { SaveTimers(); Refresh(); }
+        if (expired.Count > 0) { ChimeForCompletions(expired); SaveTimers(); Refresh(); }
         ScheduleTimerWakeup();
     }
     private void CompleteFocus(TimerEntry timer)

@@ -48,7 +48,10 @@ internal sealed partial class AppController
         PruneTranslations();
         if (!TranslatorReady || !Settings.TranslationAuto) return;
         var entry = Clips.Pinned.Concat(Clips.Recent).FirstOrDefault(e => e.Key == captured.Key);
-        if (entry?.Text is not { } text || _translations.Get(entry.Id) is { Status: not TranslationStatus.Failed }) return;
+        if (entry?.Text is not { } text) return;
+        var prior = _translations.Get(entry.Id);
+        if (prior?.Status == TranslationStatus.Working ||
+            prior?.Status == TranslationStatus.Done && prior.Target == TranslationTarget.Code) return;
         var guess = _languageDetector.Detect(text);
         if (TranslationGate.Check(text, guess, TranslationTarget) != TranslationSkip.None) return;
         Queue(entry.Id, TranslationLanguages.Find(guess!.Code)!.Code);

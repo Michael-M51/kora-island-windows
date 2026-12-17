@@ -108,6 +108,8 @@ internal sealed partial class IslandViewModel(AppController app) : INotifyProper
     public Visibility FooterVisibility => string.IsNullOrEmpty(Footer) ? Visibility.Collapsed : Visibility.Visible;
     public string MediaTitle => app.Media.Current.Title;
     public string MediaArtist => app.Media.Current.Artist;
+    public string OpenPlayerLabel => MusicPlayer.OpenLabel(app.Settings.MusicPlayer);
+    public string OpenPlayerTip => $"{OpenPlayerLabel}\n{MediaTitle} · {MediaArtist}";
     public Visibility PlayerVisibility => Show(Playing);
     public Visibility EmptyPlayerVisibility => Show(!Playing && !HasLandscape);
     public string MediaStatus => app.Media.Current.Status;

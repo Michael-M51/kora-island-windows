@@ -205,7 +205,7 @@ public partial class VoicePanel : UserControl
             var support = await Api.SystemAudioAsync();
             _meetingOn = await Api.FlagAsync("is_meeting_recording");
             if (!support.Supported && !_meetingOn)
-                MeetingStatus.Text = "Only your microphone can be recorded: " + support.Detail;
+                MeetingStatus.Text = "Meetings require PC audio. " + support.Detail;
             ShowMeeting();
         }
         catch (VoiceEngineException e) { MeetingStatus.Text = e.Message; }
@@ -213,7 +213,8 @@ public partial class VoicePanel : UserControl
 
     private void ShowMeeting()
     {
-        MeetingHeadline.Text = _meetingBusy ? "Transcribing the meeting…" : _meetingOn ? "Recording" : "Record a meeting";
+        MeetingHeadline.Text = _meetingBusy ? (_meetingOn ? "Transcribing the meeting…" : "Starting the recording…")
+            : _meetingOn ? "Recording" : "Record a meeting";
         MeetingButton.Content = _meetingOn ? "■  Stop and save" : "●  Start recording";
         MeetingButton.IsEnabled = !_meetingBusy && _app.Dictation.Connected;
         CopyMeetingButton.IsEnabled = MeetingText.Text.Length > 0;
@@ -222,21 +223,24 @@ public partial class VoicePanel : UserControl
     private async void Meeting_Click(object sender, RoutedEventArgs e)
     {
         if (_meetingBusy) return;
+        _meetingBusy = true;
+        ShowMeeting();
         try
         {
             if (!_meetingOn)
             {
                 await Api.StartMeetingAsync();
                 _meetingOn = true; MeetingText.Text = "";
-                MeetingStatus.Text = "Listening to your microphone and the PC's sound. Stop to save it to History.";
+                MeetingStatus.Text = "Recording PC audio and your microphone if available. Stop to save it to History.";
             }
             else
             {
-                _meetingBusy = true; ShowMeeting();
                 var result = await Api.StopMeetingAsync();
                 _meetingOn = false;
                 MeetingText.Text = result.Transcript;
-                MeetingStatus.Text = result.HistoryId is null ? "Nothing was heard, so nothing was saved." : "Saved to History.";
+                MeetingStatus.Text = result.HistoryId is not null ? "Saved to History."
+                    : result.Transcript.Length > 0 ? "Couldn't save to History. Copy the transcript before starting another meeting."
+                    : "No recording was saved. Check the audio device and available disk space.";
             }
         }
         catch (VoiceEngineException error) { MeetingStatus.Text = error.Message; }

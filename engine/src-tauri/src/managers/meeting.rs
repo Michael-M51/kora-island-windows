@@ -73,6 +73,7 @@ struct Session {
     mixed: Arc<Mutex<Vec<f32>>>,
     transcript: Arc<Mutex<String>>,
     stop_ticker: Arc<AtomicBool>,
+    ticker: Option<std::thread::JoinHandle<()>>,
     /// Base name shared by this meeting's WAV and its crash-recovery file.
     stem: String,
 }
@@ -144,7 +145,7 @@ impl MeetingRecorder {
             }
         };
 
-        let session = Session {
+        let mut session = Session {
             system,
             has_mic: mic.is_some(),
             mic,
@@ -152,6 +153,7 @@ impl MeetingRecorder {
             mixed: Arc::new(Mutex::new(Vec::new())),
             transcript: Arc::new(Mutex::new(String::new())),
             stop_ticker: Arc::new(AtomicBool::new(false)),
+            ticker: None,
             stem: format!(
                 "meeting-{}",
                 std::time::SystemTime::now()
@@ -161,7 +163,7 @@ impl MeetingRecorder {
             ),
         };
 
-        spawn_ticker(app, &session);
+        session.ticker = Some(spawn_ticker(app, &session));
         *guard = Some(session);
         Ok(())
     }
@@ -204,7 +206,11 @@ impl MeetingRecorder {
             let _ = mic.close();
         }
 
-        // Flush the remainder, however short.
+        // The ticker may already have taken a chunk but still be transcribing
+        // it. Finish its transcript and recovery file before appending the tail.
+        if let Some(ticker) = session.ticker.take() {
+            finish_ticker(ticker);
+        }
         drain_and_transcribe(app, &session, 1);
 
         let transcript = session.transcript.lock().unwrap().clone();
@@ -241,7 +247,7 @@ impl Default for MeetingRecorder {
 }
 
 /// Transcribe a chunk every time enough audio has accumulated.
-fn spawn_ticker(app: AppHandle, session: &Session) {
+fn spawn_ticker(app: AppHandle, session: &Session) -> std::thread::JoinHandle<()> {
     let stop = Arc::clone(&session.stop_ticker);
     let snapshot = TickerState {
         pending: Arc::clone(&session.pending),
@@ -253,10 +259,20 @@ fn spawn_ticker(app: AppHandle, session: &Session) {
 
     std::thread::spawn(move || {
         while !stop.load(Ordering::Acquire) {
-            std::thread::sleep(TICK);
+            std::thread::park_timeout(TICK);
+            if stop.load(Ordering::Acquire) {
+                break;
+            }
             drain_and_transcribe_state(&app, &snapshot, CHUNK_SAMPLES);
         }
-    });
+    })
+}
+
+fn finish_ticker(ticker: std::thread::JoinHandle<()>) {
+    ticker.thread().unpark();
+    if ticker.join().is_err() {
+        log::warn!("Meeting ticker stopped unexpectedly. Saving the available recording.");
+    }
 }
 
 /// The parts of a session the ticker needs, so it does not borrow the session.
@@ -402,6 +418,22 @@ fn save_recording(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finishing_waits_for_an_in_flight_chunk_before_the_tail() {
+        let transcript = Arc::new(Mutex::new(String::new()));
+        let output = Arc::clone(&transcript);
+        let (started, ready) = std::sync::mpsc::channel();
+        let ticker = std::thread::spawn(move || {
+            started.send(()).unwrap();
+            std::thread::park_timeout(Duration::from_secs(2));
+            output.lock().unwrap().push_str("chunk ");
+        });
+        ready.recv_timeout(Duration::from_secs(2)).unwrap();
+        finish_ticker(ticker);
+        transcript.lock().unwrap().push_str("tail");
+        assert_eq!(*transcript.lock().unwrap(), "chunk tail");
+    }
 
     #[test]
     fn a_new_recorder_is_not_recording() {

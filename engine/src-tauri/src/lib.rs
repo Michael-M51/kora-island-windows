@@ -479,6 +479,7 @@ pub fn run(cli_args: CliArgs) {
             commands::meeting::stop_meeting_recording,
             commands::meeting::is_meeting_recording,
             commands::change_transcription_prompt_setting,
+            commands::change_dictation_profile_setting,
             commands::transcription::set_model_unload_timeout,
             commands::transcription::get_model_load_status,
             commands::transcription::unload_model_manually,

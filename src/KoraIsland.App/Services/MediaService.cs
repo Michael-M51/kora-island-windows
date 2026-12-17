@@ -19,6 +19,7 @@ internal sealed record MediaSnapshot
     public string Artist { get; init; } = "Start playback in a compatible app.";
     public (string Title, string Artist)? LyricsTrack { get; private init; }
     public string Source { get; init; } = "Windows media sessions";
+    public string SourceAppId { get; init; } = "";
     public string Status { get; init; } = "Play music or a video in a compatible app to control it here.";
     public bool Playing { get; init; }
     public bool CanToggle { get; init; }
@@ -173,6 +174,7 @@ internal sealed class MediaService : IDisposable
             PositionUpdatedUtc = timeline.LastUpdatedTime.Year >= 2000 ? timeline.LastUpdatedTime : DateTimeOffset.UtcNow,
             Rate = rate,
             Source = FriendlySource(session.SourceAppUserModelId),
+            SourceAppId = session.SourceAppUserModelId,
             Status = playing ? "Playing" : playback.PlaybackStatus.ToString()
         };
         // Commit transport state before awaiting artwork so controls never wait on image decoding.

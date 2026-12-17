@@ -28,7 +28,7 @@ public partial class WeatherPanel : UserControl
         }
     }
 
-    private void Settings_Click(object sender, RoutedEventArgs e) => _app?.OpenSettings();
+    private void Settings_Click(object sender, RoutedEventArgs e) => _app?.OpenSettings("Weather");
 
     // A collapsed tab can finish creating its hourly cells after the nested scroller measured an empty row.
     private void Hours_SizeChanged(object sender, SizeChangedEventArgs e)

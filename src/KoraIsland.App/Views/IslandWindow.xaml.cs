@@ -470,6 +470,28 @@ public partial class IslandWindow : Window
     private void LiveReplace_Click(object sender, RoutedEventArgs e) => _ = _app.GuardAsync(_app.ReplaceWithLiveAsync);
     private void Header_Click(object sender, RoutedEventArgs e)
     { if (_app.State.Expanded) _app.Collapse(); else _app.OpenCurrent(); }
+    private void SongHighlight_Changed(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Template.FindName("SongHighlight", button) is not Border highlight) return;
+        bool active = button.IsMouseOver || button.IsKeyboardFocused;
+        Tween.To(highlight, OpacityProperty, active ? 0.16 : 0, _app.ViewModel.MotionEnabled ? 140 : 0);
+    }
+    private bool _openingPlayer;
+    private async void Song_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true; // The rest of the compact header still opens the island.
+        if (_openingPlayer || !_app.Settings.MediaEnabled || !_app.Media.Current.Available) return;
+        _openingPlayer = true;
+        _hover.Stop();
+        try
+        {
+            if (await MusicPlayer.OpenAsync(_app.Settings.MusicPlayer, _app.Media.Current.SourceAppId))
+                _app.Collapse(restoreFocus: false);
+            else
+                _app.ShowError("Couldn't open the player. Choose an app in Settings → Modules → Music player.");
+        }
+        finally { _openingPlayer = false; }
+    }
     private void Countdown_Click(object sender, RoutedEventArgs e) => _app.Open(IslandModule.Timers);
     private void Window_MouseEnter(object sender, MouseEventArgs e)
     {

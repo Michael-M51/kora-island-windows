@@ -45,10 +45,12 @@ internal static class Program
             File.WriteAllText(Path.Combine(profile.FullName, "settings.json"), JsonSerializer.Serialize(settings));
             using var controller = new AppController(app.Dispatcher);
             ThemeManager.Apply(controller.Settings);
+            CustomWordsTests.Run(Check);
             controller.InitializeTimers();
             TestFullscreen(controller);
             TestTimers(controller);
             TestClipKeys(controller);
+            TestDropActions(controller);
             TestNotes(controller, profile.FullName);
             TestLandscape(controller);
             TestFocusView(controller);
@@ -57,6 +59,7 @@ internal static class Program
             controller.FlushTimersAsync().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             controller.FlushClipboardAsync().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             controller.Drop.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            TestTimerCompletion(profile.FullName);
             Console.WriteLine($"{_passed} app checks passed");
         }
         finally { profile.Delete(recursive: true); }
@@ -179,6 +182,31 @@ internal static class Program
         }
     }
 
+    private static void TestTimerCompletion(string folder)
+    {
+        using var stream = typeof(AppController).Assembly.GetManifestResourceStream("TimerChime.wav");
+        using var sound = new System.Media.SoundPlayer(stream!);
+        sound.Load();
+        Check(sound.IsLoadCompleted && stream is { Length: > 44 }, "The packaged completion chime loads without an external file");
+
+        var now = DateTimeOffset.UtcNow;
+        var work = new TimerEntry("work", "Focus", TimeSpan.FromMinutes(25), TimerState.Running,
+            now.AddMinutes(-2), TimeSpan.Zero, FocusPhase.Work, now.AddMinutes(-27));
+        new AtomicJsonStore<TimersSnapshot>(Path.Combine(folder, "timers.json")).Save(new(1, [work], 0));
+        using var app = new AppController(Application.Current.Dispatcher);
+        app.InitializeTimers();
+        var other = app.Timers.Start(TimeSpan.FromHours(1), "Tea")!;
+        app.Timers.Start(TimeSpan.FromHours(2), "Lunch");
+        app.RunShortcut("StartTimer");
+        Check(app.LastError.Contains("Remove a timer") && app.Timers.Items.Count == TimerBoard.Capacity,
+            "Starting a timer by shortcut explains when all slots are full");
+        Check(app.RemoveTimer(other.Id) && app.FocusSuggestion?.Phase == FocusPhase.Break,
+            "Removing a countdown preserves the pending focus break");
+        Check(app.RemoveTimer(work.Id) && app.FocusSuggestion is null, "Removing the finished session dismisses its suggestion");
+        app.FlushTimersAsync().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+        app.Drop.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+    }
+
     private static void TestCountdown(TimerEntry entry)
     {
         using var source = new HwndSource(new HwndSourceParameters("Countdown test") { WindowStyle = 0, Width = 104, Height = 32 });
@@ -280,6 +308,13 @@ internal static class Program
         Layout(host, 342, 440);
         Check(weather.HourScroller.ActualHeight >= 60 && weather.HourScroller.ScrollableWidth > 0,
             "Hourly forecasts loaded in a collapsed tab become visible and scroll horizontally");
+        var picker = new PlacePicker();
+        picker.Suggestions.ItemsSource = new[] { new SavedPlace("Paris", "France", "FR", 48.85, 2.35) };
+        picker.SuggestionsPanel.Visibility = picker.Busy.Visibility = Visibility.Visible;
+        picker.SearchBox.Text = "London";
+        Check(picker.Suggestions.Items.Count == 0 && picker.SuggestionsPanel.Visibility == Visibility.Collapsed &&
+            picker.Busy.Visibility == Visibility.Collapsed, "Changing cities immediately retires the previous suggestions");
+        picker.SearchBox.Clear();
     }
 
     private static void TestClipKeys(AppController app)
@@ -289,15 +324,77 @@ internal static class Program
         app.Clips.Add(pin); app.Clips.Pin(pin.Id); app.Clips.Add(recent);
         var panel = new ClipboardPanel(app);
         panel.Refresh(); Layout(panel, 378, 330);
-        panel.PinnedList.SelectedIndex = panel.RecentList.SelectedIndex = 0;
-        using var source = new HwndSource(new HwndSourceParameters("Kora test") { WindowStyle = 0, Width = 1, Height = 1 });
+        panel.ClipList.SelectedIndex = 1;
+        using var source = new HwndSource(new HwndSourceParameters("Clipboard test") { WindowStyle = 0, Width = 378, Height = 330 });
+        source.RootVisual = panel;
         void Delete(UIElement origin) => origin.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Delete)
             { RoutedEvent = Keyboard.PreviewKeyDownEvent });
         Delete(panel.SearchBox);
         Delete(panel.ClearHistoryButton);
         Check(app.Clips.Get(pin.Id) != null && app.Clips.Get(recent.Id) != null, "Delete in search or on a button leaves selected clips alone");
-        Delete((ListBoxItem)panel.RecentList.ItemContainerGenerator.ContainerFromIndex(0));
-        Check(app.Clips.Get(pin.Id) != null && app.Clips.Get(recent.Id) == null, "Delete targets the active recent row even with a pin selected");
+        ListBoxItem Row(int index) => (ListBoxItem)panel.ClipList.ItemContainerGenerator.ContainerFromIndex(index);
+        Delete(Row(1));
+        Check(app.Clips.Get(pin.Id) != null && app.Clips.Get(recent.Id) == null, "Delete targets the active recent row below the pin");
+
+        for (int i = 0; i < 12; i++)
+            app.Clips.Add(ClipEntry.ForText($"History {i}", null, null, DateTimeOffset.UtcNow));
+        panel.Refresh(); Layout(panel, 378, 330);
+        var history = Children(panel.ClipList).OfType<ScrollViewer>().Single();
+        Check(history.ScrollableHeight > 0 && panel.Rows[0].Id == pin.Id &&
+            panel.Rows[1].Preview == "History 11", "Pins and recent clips share a single scrolling history, newest first");
+        void Wheel(UIElement origin, int delta)
+        {
+            var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, delta) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
+            origin.RaiseEvent(wheel);
+            if (!wheel.Handled) { wheel.RoutedEvent = Mouse.MouseWheelEvent; origin.RaiseEvent(wheel); }
+            Layout(panel, 378, 330);
+        }
+        Wheel(Children(Row(0)).OfType<Button>().First(), -120);
+        Check(history.VerticalOffset > 0, "Wheel over a pin's action button scrolls the history");
+        double offset = history.VerticalOffset;
+        Wheel(Row(1), 120);
+        Check(history.VerticalOffset < offset, "Wheel over a recent clip scrolls back to the pins");
+        Wheel(Row(0), -15);
+        Check(history.VerticalOffset > 0 && history.VerticalOffset < offset, "A small touchpad gesture moves less than a full notch");
+        void Press(UIElement origin, Key key)
+        {
+            var args = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+            origin.RaiseEvent(args);
+            if (!args.Handled) { args.RoutedEvent = Keyboard.KeyDownEvent; origin.RaiseEvent(args); }
+            Layout(panel, 378, 330);
+        }
+        panel.SearchBox.Focus();
+        Press(panel.SearchBox, Key.Down);
+        Press(Row(0), Key.Down);
+        Check(panel.ClipList.SelectedIndex == 1, "Arrow keys cross from pinned to recent clips");
+        Press(Row(1), Key.PageDown);
+        Check(panel.ClipList.SelectedIndex > 1 && history.VerticalOffset > 0, "Page Down scrolls the clip list");
+        panel.SearchBox.Focus();
+        Press(panel.SearchBox, Key.Up);
+        var last = Row(panel.Rows.Count - 1);
+        Check(last.IsSelected && last.TranslatePoint(new Point(0, last.ActualHeight), history).Y <= history.ViewportHeight + 1,
+            "Up from search reveals the oldest clip");
+        panel.SearchBox.Text = "History"; Layout(panel, 378, 330);
+        Check(history.VerticalOffset == 0 && panel.Rows.Count == 12, "New searches return to the first match");
+        var row = new ClipboardPanel.ClipRow(pin);
+        var translated = new ClipTranslation(pin.Id, "es", "en", TranslationStatus.Done, "Hello");
+        row.Update(pin, translated, true, "en");
+        Check(row.TranslateVisibility == Visibility.Collapsed, "A completed translation hides the redundant action");
+        row.Update(pin, translated, true, "fr");
+        Check(row.TranslateVisibility == Visibility.Visible && row.TranslationText == "Hello",
+            "Changing the language allows another translation while keeping the previous result available");
+    }
+
+    private static void TestDropActions(AppController app)
+    {
+        app.Drop.Inbox.Add(DropItem.ForText("A note", "Test phone", DateTimeOffset.UtcNow));
+        app.Drop.Inbox.Add(DropItem.ForText("https://example.com", "Test phone", DateTimeOffset.UtcNow));
+        var panel = new DropPanel(app);
+        string[] Actions(int index) => ((WrapPanel)panel.Inbox.Items[index]).Children.OfType<Button>()
+            .Select(button => (string)button.Content).ToArray();
+        Check(Actions(0).SequenceEqual(["Open link", "Copy"]) && Actions(1).SequenceEqual(["Copy"]),
+            "Drop offers Open only when a received message has a link");
+        app.Drop.Inbox.Clear();
     }
 
     private static void TestNotes(AppController app, string folder)
@@ -322,6 +419,17 @@ internal static class Program
             Arrange();
             Check(window.SidebarScroll.ScrollableHeight == 0 && window.NavVoiceDebug.Visibility == Visibility.Collapsed,
                 "Standard settings navigation fits at minimum window size");
+            window.ShowPage("Modules");
+            Arrange();
+            Check(window.PlayerSelect.SelectedValue as string == "auto" && window.PlayerSelect.ActualWidth > 150,
+                "The player picker defaults to the current session and fits the minimum settings width");
+            Check(MusicPlayer.OpenLabel("spotify") == "Open Spotify" && MusicPlayer.OpenLabel(@"C:\Apps\Example.exe") == "Open Example",
+                "The island names the selected player without exposing its path");
+            window.ShowPage("ModulesAdvanced");
+            Arrange();
+            Check(Children(window.ModulesAdvancedSection).OfType<Button>().Any(b => b.Content as string == "Preview chime"
+                && b.IsEnabled && b.ActualHeight > 0), "Module options offers a chime preview");
+            window.ShowPage("Appearance");
             window.LandscapeCheck.IsChecked = false;
             Check(window.SelectedLandscape == "Off" && window.LandscapeRow.Visibility == Visibility.Collapsed &&
                 window.BrandLake.Visibility == Visibility.Collapsed && window.BrandPill.Visibility == Visibility.Visible,

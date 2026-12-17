@@ -8,11 +8,21 @@ Use **Ctrl+Alt+I** to hide or show the island. In Settings you can record shortc
 
 ## Music and files
 
+Click a song title or its highlighted card to open your preferred player. **Settings → Modules → Music player** defaults to the app that owns the selected Windows media session. You can pick Spotify, Windows Media Player, Apple Music on the web or YouTube Music on the web, or use **Browse** to choose a local application. Select **Save changes**. Opening another player leaves playback on the original source.
+
+Click the header outside the title to open Kora’s controls. The source picker determines which session the playback controls operate.
+
 Any player that publishes a Windows media session can appear here. Unavailable actions stay disabled. Swipe sideways or hold **Shift** while scrolling over the island to skip tracks. Scroll without Shift to adjust volume. Turning the volume up also unmutes it.
 
 Drop files or folders onto the island to keep up to 64 references on the shelf. Drag them out to copy them, reveal them in Explorer or copy their paths. Refresh after moving or deleting an original.
 
+## Clipboard history
+
+Scroll over a clip or its buttons to move between pinned and recent items. From the search box, press **Down** for the first result or **Up** for the last. Use **Page Down** and **Page Up** for longer lists. On a selected clip, **Enter** pastes, **Ctrl+C** copies and **Ctrl+P** pins or unpins.
+
 ## Timers and appearance
+
+In **Settings → Modules → Module options**, select **Preview chime** to hear the two notes. Switch off **Chime when a timer ends** to keep visual alerts without the chime. Timers that finish together play one chime.
 
 Start a countdown in **Timers**. A plain number means minutes. You can also type `90s`, `1h30m`, `4:30` or `1:00:00`. Use **All timers** to see your other countdowns during focus sessions. Only one focus or break session can be active at once. Running timers use the system clock, so changing it can change when they finish.
 
@@ -24,13 +34,19 @@ Liquid Glass samples the screen behind the island to draw its surface. Captures 
 
 ## Weather and translation
 
-Enable weather in **Settings → Modules**, then select up to eight places and your temperature unit in **Settings → Island → Weather**. The first place supplies the temperature beside the clock.
+Enable weather in **Settings → Modules**, then select up to eight places and your temperature unit in **Settings → Island → Weather**. The first place supplies the temperature beside the clock. Windows location is optional and appears after your saved cities.
 
 Under **Settings → Modules → Translation**, download the translator and enable it. Select text in another application and press **Ctrl+Alt+T**. Choose the target language, then **Copy** or **Replace**. Changing languages translates the original selection again. Clipboard history also offers translation on demand and an optional automatic mode. Review the result before replacing the original, especially for short phrases.
 
 ## Voice and file transfers
 
 A build with Kora Voice offers dictation, searchable recordings and meeting capture. Choose a model in **Settings → Voice → Models**. After the download, speech recognition runs offline on your PC. Meeting capture can include both microphone input and PC audio. Review the recording retention settings under **Voice → Output and text**. See [privacy and offline use](../README.md#privacy-and-offline-use) for network settings.
+
+In **Settings → Voice → General → Writing style**, choose a dictation profile. **Standard** follows the model. **Formal** adds sentence punctuation without adding exclamations for louder speech. **Business casual** allows that emphasis. **Informal** drops the final period, and **Casual** uses lowercase with minimal punctuation. These profiles format the words you say. The separate Whisper style prompt stays in place when you switch.
+
+In **Voice → Output and text → Custom words**, enter a name or phrase and press **Enter**. Paste multiple entries separated by commas or line breaks to add them together. Click a saved spelling to edit it or **×** to remove it. Under **Replacements**, leave the second box blank to omit a phrase from dictation.
+
+The history setting **Keep indefinitely** retains unstarred dictations and their recordings. Choose **Use dictation limit** to keep only a specified count, or select a time period. Cleanup runs on startup or when saving a recording. Starred items are kept.
 
 Enable **Drop** only on a trusted network. Browser pairing uses HTTP. LocalSend uses TLS, and Tailscale is optional. If Windows prompts for firewall access, limit it to private networks. Received files go to `Downloads\Kora` by default. Use **Stop Drop** in the tray to close the listeners.
 

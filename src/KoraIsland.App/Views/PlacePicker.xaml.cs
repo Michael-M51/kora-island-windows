@@ -60,15 +60,20 @@ public partial class PlacePicker : UserControl
     {
         Placeholder.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         _debounce.Stop();
-        if (SearchBox.Text.Trim().Length < 2) { _search?.Cancel(); HideSuggestions(); SearchStatus.Visibility = Visibility.Collapsed; return; }
-        _debounce.Start();
+        // Invalidate immediately so Enter cannot accept a result from the previous query.
+        var previous = _search;
+        _search = null;
+        previous?.Cancel();
+        HideSuggestions();
+        Status("");
+        Busy.Visibility = Visibility.Collapsed;
+        if (SearchBox.Text.Trim().Length >= 2) _debounce.Start();
     }
 
     private async Task SearchAsync()
     {
         var query = SearchBox.Text.Trim();
-        _search?.Cancel();
-        var search = _search = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var search = _search = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         Busy.Visibility = Visibility.Visible;
         try
         {
@@ -79,12 +84,15 @@ public partial class PlacePicker : UserControl
             SuggestionsPanel.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Status(results.Count > 0 ? "" : $"No places match \"{query}\".");
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
         {
             if (search == _search && !search.IsCancellationRequested) Status("Couldn't reach the weather service. Check your connection.");
             else if (search == _search) Status("The weather service is slow to answer. Try again.");
         }
-        finally { if (search == _search) Busy.Visibility = Visibility.Collapsed; }
+        finally
+        {
+            if (search == _search) { _search = null; Busy.Visibility = Visibility.Collapsed; }
+        }
     }
 
     private void Search_KeyDown(object sender, KeyEventArgs e)

@@ -4,7 +4,7 @@ pub mod meeting;
 pub mod models;
 pub mod transcription;
 
-use crate::settings::{get_settings, write_settings, AppSettings, LogLevel};
+use crate::settings::{get_settings, write_settings, AppSettings, DictationProfile, LogLevel};
 use crate::utils::cancel_current_operation;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
@@ -34,6 +34,18 @@ pub fn change_transcription_prompt_setting(app: AppHandle, prompt: String) -> Re
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_dictation_profile_setting(
+    app: AppHandle,
+    profile: DictationProfile,
+) -> Result<(), String> {
+    let mut settings = get_settings(&app);
+    settings.dictation_profile = Some(profile);
+    write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
     let app_data_dir = crate::paths::app_data_dir(&app)
         .map_err(|e| format!("Failed to get app data directory: {}", e))?;
@@ -44,7 +56,9 @@ pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
 #[tauri::command]
 #[specta::specta]
 pub fn get_app_settings(app: AppHandle) -> Result<AppSettings, String> {
-    Ok(get_settings(&app))
+    let mut settings = get_settings(&app);
+    settings.dictation_profile = Some(settings.effective_dictation_profile());
+    Ok(settings)
 }
 
 #[tauri::command]

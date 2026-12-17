@@ -71,7 +71,8 @@ public partial class DropPanel : UserControl
         {
             var detail = item.Kind == DropItemKind.Text ? (item.Text?.Length > 72 ? item.Text[..72] + "…" : item.Text ?? "") : $"{item.From} · {item.ReceivedUtc.LocalDateTime:g}";
             var row = Row(item.Kind == DropItemKind.File ? item.Name : item.Link is null ? "Text message" : "Link", item.Kind == DropItemKind.Text ? detail : $"{item.From} · {item.ReceivedUtc.LocalDateTime:g}");
-            var open = SmallButton(item.Link is not null ? "Open link" : "Open", (_, _) => _controller.OpenDropItem(item)); row.Children.Add(open);
+            if (item.Link is not null || item.Path is not null)
+                row.Children.Add(SmallButton(item.Link is not null ? "Open link" : "Open", (_, _) => _controller.OpenDropItem(item)));
             if (item.Path is not null) row.Children.Add(SmallButton("Folder", (_, _) => _controller.ShowDropItem(item)));
             if (item.Text is not null) row.Children.Add(SmallButton("Copy", (_, _) => _controller.CopyText(item.Text)));
             Inbox.Items.Add(row);

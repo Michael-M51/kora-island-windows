@@ -229,6 +229,12 @@ pub async fn dispatch(app: &AppHandle, method: &str, p: Value) -> Result<Value, 
                 replacements
             ))
         }
+        "change_dictation_profile_setting" => {
+            let profile: settings::DictationProfile = arg(&p, "profile")?;
+            main!(app, move |a| commands::change_dictation_profile_setting(
+                a, profile
+            ))
+        }
         "change_transcription_prompt_setting" => {
             let prompt: String = arg(&p, "prompt")?;
             main!(app, move |a| commands::change_transcription_prompt_setting(

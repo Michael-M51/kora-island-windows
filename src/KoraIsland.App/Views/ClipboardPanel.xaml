@@ -3,6 +3,11 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Foreground="{DynamicResource Text}" Loaded="Panel_Loaded" PreviewKeyDown="Panel_PreviewKeyDown">
  <UserControl.Resources>
+  <CollectionViewSource x:Key="History" Source="{Binding Rows}">
+   <CollectionViewSource.GroupDescriptions>
+    <PropertyGroupDescription PropertyName="Section"/>
+   </CollectionViewSource.GroupDescriptions>
+  </CollectionViewSource>
   <DataTemplate x:Key="ClipTemplate">
    <Border Padding="10,9,10,7">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -47,11 +52,11 @@
  <Grid Margin="0,0,0,10">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Grid.Row="0" Margin="0,0,0,8">
-   <ComboBox x:Name="FilterBox" Width="90" SelectedIndex="0" SelectionChanged="Filter_Changed" AutomationProperties.Name="Filter clips">
+   <ComboBox x:Name="FilterBox" Width="90" SelectedIndex="0" SelectionChanged="Filters_Changed" AutomationProperties.Name="Filter clips">
     <ComboBoxItem Content="All"/><ComboBoxItem Content="Text"/><ComboBoxItem Content="Images"/><ComboBoxItem Content="Files"/>
    </ComboBox>
    <Grid Margin="8,0,0,0">
-    <TextBox x:Name="SearchBox" VerticalContentAlignment="Center" Padding="32,7,10,7" ToolTip="Search clips" AutomationProperties.Name="Search clips" TextChanged="Search_Changed"/>
+    <TextBox x:Name="SearchBox" VerticalContentAlignment="Center" Padding="32,7,10,7" ToolTip="Search clips" AutomationProperties.Name="Search clips" TextChanged="Filters_Changed"/>
     <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
     <TextBlock Text="Search clips" Foreground="{DynamicResource Muted}" Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
      <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
@@ -69,16 +74,24 @@
     </WrapPanel>
    </StackPanel>
   </Border>
-  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-   <StackPanel>
-    <TextBlock x:Name="PinnedHeading" Text="PINNED" Style="{StaticResource SectionLabel}" Margin="2,4,0,5"/>
-    <ListBox x:Name="PinnedList" ItemsSource="{Binding PinnedRows}" ItemTemplate="{StaticResource ClipTemplate}" BorderThickness="0" Background="Transparent"
-     ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Pinned clips"/>
-    <TextBlock x:Name="RecentHeading" Text="RECENT" Style="{StaticResource SectionLabel}" Margin="2,4,0,5"/>
-    <ListBox x:Name="RecentList" ItemsSource="{Binding RecentRows}" ItemTemplate="{StaticResource ClipTemplate}" BorderThickness="0" Background="Transparent"
-     ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Recent clips"/>
-   </StackPanel>
-  </ScrollViewer>
+  <!-- A single scroll surface keeps the wheel and keyboard working across both sections. -->
+  <ListBox x:Name="ClipList" Grid.Row="2" ItemsSource="{Binding Source={StaticResource History}}" ItemTemplate="{StaticResource ClipTemplate}" AutomationProperties.Name="Clipboard history">
+   <ListBox.Template>
+    <ControlTemplate TargetType="ListBox">
+     <ScrollViewer x:Name="HistoryScroll" Background="Transparent" Focusable="False" PanningMode="VerticalOnly"
+      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" PreviewMouseWheel="History_Wheel">
+      <ItemsPresenter/>
+     </ScrollViewer>
+    </ControlTemplate>
+   </ListBox.Template>
+   <ListBox.GroupStyle>
+    <GroupStyle>
+     <GroupStyle.HeaderTemplate>
+      <DataTemplate><TextBlock Text="{Binding Name}" Style="{StaticResource SectionLabel}" Margin="2,4,0,5"/></DataTemplate>
+     </GroupStyle.HeaderTemplate>
+    </GroupStyle>
+   </ListBox.GroupStyle>
+  </ListBox>
   <StackPanel x:Name="EmptyState" Grid.Row="2" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False">
    <Border Background="{DynamicResource Surface}" CornerRadius="17" Width="56" Height="56" Margin="0,0,0,13">
     <TextBlock Text="&#xE77F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
