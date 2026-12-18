@@ -27,6 +27,7 @@ internal sealed class VoiceOutputPage : VoicePage
         _dictionary = f.Add(new CustomWordsCard(
             words => TryAsync(() => Api.SetAsync("update_custom_words", new { words })),
             replacements => TryAsync(() => Api.SetAsync("update_word_replacements", new { replacements }))));
+        f.Note("Say “plus or minus” for ±, “square root” for √ or “squared” for ². In a sentence, say “Alt code” before the name, like “Alt code pi” for π.");
 
         f.Section("Pasting");
         _paste = new ComboBox { Width = 260, DisplayMemberPath = nameof(Option.Label), SelectedValuePath = nameof(Option.Id) };

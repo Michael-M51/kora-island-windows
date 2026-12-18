@@ -18,6 +18,24 @@ Choose a profile in **Settings → Voice → General → Writing style**. Kora a
 
 Existing installations keep their previous style until you choose one. An explicit choice takes precedence over the legacy `startup_profile.json` file on restart.
 
+## Dictating symbols by name
+
+Say a symbol’s English name on its own, or say “Alt code” before the name to insert it anywhere in a sentence. “Alt code for” and names followed by “sign” or “symbol” also work. Kora pastes the Unicode character directly, so you don’t need a number pad.
+
+| Say | Kora types |
+| --- | --- |
+| Plus or minus | `±` |
+| Square root | `√` |
+| Squared | `²` |
+| x squared plus y squared | `x² + y²` |
+| Square root of 16 | `√16` |
+| 10 plus or minus 2 | `10 ± 2` |
+| Use Alt code pi here. | `Use π here.` |
+
+Other names include “cubed” (³), “cube root” (∛), “times” (×), “divided by” (÷), “not equal” (≠), “approximately equal” (≈), “less than or equal to” (≤), “greater than or equal to” (≥), “infinity” (∞), “degree” (°), “one half” (½), “integral” (∫), “summation” (∑), “copyright” (©) and “euro” (€).
+
+Outside a clear calculation, Kora keeps ordinary speech like “we squared the account” intact. For additional symbols, add your own replacements in **Voice → Output and text**.
+
 ## Dictating percentages and emphasis
 
 Say “twenty-five percent” for `25%` or “percent sign” for `%`. Saying “percent” on its own also inserts `%`. The word stays intact in questions like “What percent of the work is done?” Casual dictation keeps the symbol.

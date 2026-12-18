@@ -46,6 +46,8 @@ A build with Kora Voice offers dictation, searchable recordings and meeting capt
 
 In **Settings → Voice → General → Writing style**, choose a dictation profile. **Standard** follows the model. **Formal** adds sentence punctuation without adding exclamations for louder speech. **Business casual** allows that emphasis. **Informal** drops the final period, and **Casual** uses lowercase with minimal punctuation. These profiles format the words you say. The separate Whisper style prompt stays in place when you switch.
 
+**To dictate a symbol**, say its English name on its own. Try “plus or minus” for `±`, “square root” for `√` or “squared” for `²`. You can also say “x squared” for `x²` or “square root of nine” for `√9`. In a sentence, say “Alt code” before the name, as in “Use Alt code pi here” for “Use π here”. No number pad is needed.
+
 In **Voice → Output and text → Custom words**, enter a name or phrase and press **Enter**. Paste multiple entries separated by commas or line breaks to add them together. Click a saved spelling to edit it or **×** to remove it. Under **Replacements**, leave the second box blank to omit a phrase from dictation.
 
 The history setting **Keep indefinitely** retains unstarred dictations and their recordings. Choose **Use dictation limit** to keep only a specified count, or select a time period. Cleanup runs on startup or when saving a recording. Starred items are kept.

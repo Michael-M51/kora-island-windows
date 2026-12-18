@@ -342,7 +342,7 @@ pub(crate) fn format_percentages(text: &str) -> Cow<'_, str> {
         }
         if amount.ends_with(char::is_numeric) {
             formatted.push_str(amount);
-        } else if let Some((prefix, number)) = spoken_percent_amount(amount) {
+        } else if let Some((prefix, number)) = spoken_amount(amount) {
             formatted.push_str(prefix);
             formatted.push_str(&number.to_string());
         } else if captures.name("explicit").is_some() {
@@ -360,8 +360,8 @@ pub(crate) fn format_percentages(text: &str) -> Cow<'_, str> {
     Cow::Owned(formatted)
 }
 
-// Some recognizers spell out common percentages, including "twenty-five".
-fn spoken_percent_amount(text: &str) -> Option<(&str, usize)> {
+// Some recognizers spell out common amounts, including "twenty-five".
+pub(super) fn spoken_amount(text: &str) -> Option<(&str, usize)> {
     const SMALL: &str = "zero one two three four five six seven eight nine ten eleven twelve \
         thirteen fourteen fifteen sixteen seventeen eighteen nineteen";
     const TENS: &str = "twenty thirty forty fifty sixty seventy eighty ninety";

@@ -220,7 +220,15 @@ pub(crate) async fn process_transcription_output(
 }
 
 fn format_dictation(text: &str, profile: DictationProfile, emphatic: bool) -> String {
-    let mut text = crate::audio_toolkit::text::format_percentages(text);
+    use crate::audio_toolkit::symbols::{format_symbols, Dictation};
+
+    // A symbol or equation is complete on its own. Preserve variable case
+    // and don't add sentence punctuation, even for an emphatic command.
+    let symbols = match format_symbols(text) {
+        Dictation::Notation(expression) => return expression,
+        Dictation::Text(text) => text,
+    };
+    let mut text = crate::audio_toolkit::text::format_percentages(&symbols);
     if emphatic && profile != DictationProfile::Formal {
         // Only upgrade a plain ending. Keep questions, ellipses and existing
         // exclamations, including those inside closing quotes.
@@ -928,6 +936,64 @@ mod tests {
             "she asked ready? then we left"
         );
         assert_eq!(super::casual_dictation_text("…?!"), "");
+    }
+
+    #[test]
+    fn spoken_symbols_are_complete_commands_in_every_profile() {
+        for profile in [Standard, Formal, BusinessCasual, Informal, Casual] {
+            for (input, expected) in [
+                ("Plus or minus.", "±"),
+                ("Square root!", "√"),
+                ("Squared.", "²"),
+                ("Alt code plus-or-minus.", "±"),
+                ("ALTCODE for square root", "√"),
+                ("Alt-code, squared.", "²"),
+                ("Less than or equal to symbol.", "≤"),
+                ("Alt code omega.", "Ω"),
+                ("X squared plus Y squared equals Z squared.", "X² + Y² = Z²"),
+                ("10 plus or minus 0.2.", "10 ± 0.2"),
+                ("Square root of 16.", "√16"),
+                ("Square root of nine.", "√9"),
+                ("Five plus or minus two.", "5 ± 2"),
+                ("a squared plus b squared.", "a² + b²"),
+                ("Plus or minus, square root, squared.", "±, √, ²"),
+                ("x alt code squared", "x²"),
+            ] {
+                assert_eq!(
+                    super::format_dictation(input, profile, true),
+                    expected,
+                    "{input}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn symbols_in_sentences_preserve_the_surrounding_text() {
+        for (input, expected) in [
+            ("Use alt code pi and alt code infinity.", "Use π and ∞."),
+            ("Type the square root sign here.", "Type the √ here."),
+            ("The answer is x squared.", "The answer is x²."),
+            ("Try square root of 9 or 2 cubed.", "Try √9 or 2³."),
+            ("Allow plus or minus 3.", "Allow ± 3."),
+            ("At 10 percent, use alt code copyright.", "At 10%, use ©."),
+        ] {
+            assert_eq!(super::format_dictation(input, Standard, false), expected);
+        }
+        for input in [
+            "We squared the account.",
+            "Explain the square root of a number.",
+            "Plus or minus a few days.",
+            "Three times a week.",
+            "Three times.",
+            "A degree.",
+            "I need a degree in physics.",
+            "The altitude code is unknown.",
+            "Alt code made up symbol.",
+            "squaredance",
+        ] {
+            assert_eq!(super::format_dictation(input, Standard, false), input);
+        }
     }
 
     #[test]
